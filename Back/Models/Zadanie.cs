@@ -27,7 +27,7 @@ public class Zadanie
     [NotMapped]
     private string Rozwiazanie { get; set; } = string.Empty;
     [NotMapped]
-    private Dictionary<string, int> Zmienne = new();
+    private Dictionary<string, double> Zmienne = new();
     [NotMapped]
     private Dictionary<string, string> Imiona = new();
     [NotMapped]
@@ -78,6 +78,9 @@ public class Zadanie
                 Regex mniejsza = new(@"\[liczba\d+\]<\[liczba\d+\]min\d+");
                 Regex wieksza = new(@"\[liczba\d+\]>\[liczba\d+\]max\d+");
 
+                Regex calkowitaLosowa = new(@"^\[.*?\]=CL;(-?\d+|\[.*?\]);(-?\d+|\[.*?\])$");
+                Regex losowa = new(@"^\[.*?\]=?L;(-?\d+(?:\.\d+)?|\[.*?\]);(-?\d+(?:\.\d+)?|\[.*?\])$");
+
                 Random rng = new();
 
                 if (wieksza.IsMatch(zasada))
@@ -92,11 +95,10 @@ public class Zadanie
 
                     int max = int.Parse(liczba1Max[1]);
 
-                    int randomNumber = rng.Next(Zmienne[liczba1], max);
+                    int randomNumber = rng.Next((int)Zmienne[liczba1], max);
 
                     Zmienne[liczba0] = randomNumber;
                 }
-
                 else if (mniejsza.IsMatch(zasada))
                 {
                     List<string> liczby = zasada.Split("<").ToList();
@@ -109,7 +111,33 @@ public class Zadanie
 
                     int min = int.Parse(liczba1Min[1]);
 
-                    Zmienne[liczba0] = rng.Next(min, Zmienne[liczba1]);
+                    Zmienne[liczba0] = rng.Next(min, (int)Zmienne[liczba1]);
+                }
+                else if (calkowitaLosowa.IsMatch(zasada))
+                {
+                    List<string> regulamin = zasada.Split(";").ToList();
+
+                    List<string> liczbaAndMin = regulamin[1].Split("=").ToList();
+
+                    string liczba = liczbaAndMin[0];
+
+                    int min = int.Parse(liczbaAndMin[1]);
+                    int max = int.Parse(regulamin[2]);
+
+                    Zmienne[liczba] = rng.Next(min, max);
+                }
+                else if (losowa.IsMatch(zasada))
+                {
+                    List<string> regulamin = zasada.Split(";").ToList();
+
+                    List<string> liczbaAndMin = regulamin[1].Split("=").ToList();
+
+                    string liczba = liczbaAndMin[0];
+
+                    double min = double.Parse(liczbaAndMin[1]);
+                    double max = double.Parse(regulamin[2]);
+
+                    Zmienne[liczba] = (double)NextDouble(rng, min, max);
                 }
             }
 
@@ -146,5 +174,10 @@ public class Zadanie
 
             return Rozwiazanie;
         }
+    }
+
+    static double NextDouble(Random rand, double min, double max)
+    {
+        return rand.NextDouble() * (max - min) + min;
     }
 }
