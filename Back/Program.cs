@@ -40,10 +40,7 @@ public static class Program
 
         Zadanie zadanie = zadania[0];
 
-
-        zadanie.WydobadzPodpowiedz();
-        zadanie.WydobadzPolecenie();
-        zadanie.WydobadzRozwiazanie();
+        zadanie.Rozwiaz();
 
 
         var builder = WebApplication.CreateBuilder(args);
@@ -75,12 +72,18 @@ public static class Program
 
         app.MapGet("/api/getMath/", (string temat, string poziom, bool calkowite, int ilosc) =>
         {
+            List<Zadanie> dobraneZadania = DBManager.WybierzZadania(temat, int.Parse(poziom));
+
+            List<ZadanieOdpowiedz> zadania = new();
+
+            foreach (Zadanie z in dobraneZadania)
+            {
+                zadania.Add(z.Rozwiaz());
+            }
+
             return Results.Json(new
             {
-                t = temat,
-                p = poziom,
-                cal = calkowite,
-                i = ilosc
+                z = zadania
             });
         });
 

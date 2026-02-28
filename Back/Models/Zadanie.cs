@@ -18,6 +18,7 @@ public class Zadanie
     [Key]
     public int Id { get; set; }
     public string Temat { get; set; } = String.Empty;
+    public int PoziomTrudnosci { get; set; }
     public int IloscImion { get; set; }
     public string Pattern { get; set; } = String.Empty;
     public string Podpowiedz { get; set; } = String.Empty;
@@ -38,7 +39,12 @@ public class Zadanie
     [NotMapped]
     private string Hint { get; set; } = string.Empty;
 
-    public string WydobadzPodpowiedz()
+    public ZadanieOdpowiedz Rozwiaz()
+    {
+        return new(WydobadzRozwiazanie(), WydobadzPodpowiedz(), WydobadzPolecenie());
+    }
+
+    private string WydobadzPodpowiedz()
     {
         WyodrebnijImiona();
         WyodrebnijLiczby();
@@ -66,9 +72,8 @@ public class Zadanie
         return Hint;
     }
 
-    public string WydobadzPolecenie()
+    private string WydobadzPolecenie()
     {
-        WyodrebnijImiona();
         WyodrebnijLiczby();
 
         if (Polecenie != string.Empty)
@@ -125,19 +130,16 @@ public class Zadanie
         return Polecenie;
     }
 
-    public string WydobadzRozwiazanie()
+    private string WydobadzRozwiazanie()
     {
+        WyodrebnijImiona();
+
         if (Rozwiazanie != String.Empty)
         {
             return Rozwiazanie;
         }
         else
         {
-
-
-            //Wyjęcie zasad
-
-            ZasadyLista = Zasady.Split("|").ToList();
 
             WyodrebnijLiczby();
 
@@ -171,6 +173,13 @@ public class Zadanie
                 Rozwiazanie = Rozwiazanie.Replace(matchDzialanie.Value, result.ToString());
             }
 
+            // Zamiana imion w rozwiązaniu
+
+            foreach (var item in Imiona)
+            {
+                Rozwiazanie = Rozwiazanie.Replace(item.Key, item.Value.Value);
+            }
+
             return Rozwiazanie;
         }
     }
@@ -181,6 +190,10 @@ public class Zadanie
         {
             return;
         }
+
+        //Wyjęcie zasad
+
+        ZasadyLista = Zasady.Split("|").ToList();
 
         Regex liczbaRegex = new Regex(@"\[liczba\d+\]");
 

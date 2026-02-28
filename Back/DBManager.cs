@@ -7,12 +7,43 @@ public static class DBManager
 {
     private static readonly Random rng = new Random();
 
+    public static List<Zadanie> WybierzZadania(string temat, int level, int ilosc = 1)
+    {
+        using var db = new AppDbContext();
+
+        // Filter Zadania by temat and level
+        var filtered = db.Zadania
+                         .Where(z => z.Temat == temat && z.PoziomTrudnosci == level)
+                         .ToList();
+
+        if (filtered.Count == 0 || ilosc <= 0)
+            return new List<Zadanie>();
+
+        if (ilosc >= filtered.Count)
+            return filtered.OrderBy(z => z.Id).ToList();
+
+        var selected = new List<Zadanie>();
+        var usedIndices = new HashSet<int>();
+
+        while (selected.Count < ilosc)
+        {
+            int randomIndex = rng.Next(filtered.Count);
+            if (!usedIndices.Contains(randomIndex))
+            {
+                usedIndices.Add(randomIndex);
+                selected.Add(filtered[randomIndex]);
+            }
+        }
+
+        return selected;
+    }
 
     public static List<Zadanie> ZnajdzPoTemacie(string temat)
     {
         using var db = new AppDbContext();
 
         // Query the database for all Zadanie with matching temat
+
         var wynik = db.Zadania
                       .Where(z => z.Temat == temat)
                       .ToList();
