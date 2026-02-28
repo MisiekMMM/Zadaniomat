@@ -17,19 +17,30 @@ public static class Program
         //     IloscImion = 2,
         //     Pattern = "[imie0] ma [liczba0] jabłka i podzielił je na [liczba1] ile jabłek ma [imie0]",
         //     Podpowiedz = "Podziel [liczba0] przez [liczba1]",
-        //     Zasady = "[liczba0]>[liczba1]max20",
+        //     Zasady = "[liczba1]=CL;-10;100|[liczba0]>[liczba1]max300",
         //     IloscLiczb = 2,
         //     Wzor = "[imie0] ma {[liczba0]/[liczba1]} jabłek"
         // });
 
+        // db.Add(new Imie()
+        // {
+        //     Value = "Michał",
+        //     Plec = 'M'
+        // });
+
+        // db.Add(new Imie()
+        // {
+        //     Value = "Maciejka",
+        //     Plec = 'K'
+        // });
+
         // db.SaveChanges();
 
-        //Zadanie zadanie = db.Zadania.Find(1)!;
-
-        List<Zadanie> zadania = ZnajdzPoTemacie("Ułamki zwykłe");
+        List<Zadanie> zadania = DBManager.ZnajdzPoTemacie("Ułamki zwykłe");
 
         Zadanie zadanie = zadania[0];
 
+        zadanie.WydobadzPolecenie();
         zadanie.WydobadzRozwiazanie();
 
         var builder = WebApplication.CreateBuilder(args);
@@ -79,15 +90,5 @@ public static class Program
         app.Run(Config.ServerURL);
     }
 
-    public static List<Zadanie> ZnajdzPoTemacie(string temat)
-    {
-        using var db = new AppDbContext();
 
-        // Query the database for all Zadanie with matching temat
-        var wynik = db.Zadania
-                      .Where(z => z.Temat == temat)
-                      .ToList();
-
-        return wynik;
-    }
 }

@@ -5,6 +5,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 using System.Data;
 using System.Net;
 using System.Net.Http.Headers;
+using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
@@ -29,11 +30,76 @@ public class Zadanie
     [NotMapped]
     private Dictionary<string, double> Zmienne = new();
     [NotMapped]
-    private Dictionary<string, string> Imiona = new();
+    private Dictionary<string, Imie> Imiona = new();
     [NotMapped]
     private List<string> ZasadyLista = new();
+    [NotMapped]
+    private string Polecenie { get; set; } = string.Empty;
+
+    public string WydobadzPolecenie()
+    {
+        if (Polecenie != string.Empty)
+        {
+            return Polecenie;
+        }
+
+        Regex imieRegex = new Regex(@"\[imie\d+\]");
+
+        List<Imie> imies = DBManager.WylosujImiona(IloscImion);
+
+        int iterator = 0;
+
+        // Wyjęcie imion
+        foreach (Match match in imieRegex.Matches(Pattern))
+        {
+            string key = match.Value;
+            if (!Imiona.ContainsKey(key))
+            {
+                Imiona[key] = imies[iterator];
+            }
+            iterator++;
+        }
+
+        Polecenie = Pattern;
+
+        // Odmiana słów na podstawie płci
+
+        Regex plecRegex = new(@"<\[imie\d+\];.*?;.*?>");
+
+        foreach (Match match in plecRegex.Matches(Polecenie))
+        {
+            string odmiana = match.Value.Replace("<", "").Replace(">", "");
+
+            List<string> odmianaList = odmiana.Split(";").ToList();
+
+            string imieKey = odmianaList[0];
+
+            string rodzajMeski = odmianaList[1];
+
+            string rodzajZenski = odmianaList[2];
+
+            Imie imie = Imiona[imieKey];
+
+            if (imie.Plec == 'M')
+            {
+                Polecenie = Polecenie.Replace(match.Value, rodzajMeski);
+            }
+            else
+            {
+                Polecenie = Polecenie.Replace(match.Value, rodzajZenski);
+            }
+        }
+
+        // Zamiana wszystkich imion w poleceniu
+
+        foreach (var item in Imiona)
+        {
+            Polecenie = Polecenie.Replace(item.Key, item.Value.Value);
+        }
 
 
+        return Polecenie;
+    }
 
     public string WydobadzRozwiazanie()
     {
@@ -43,23 +109,12 @@ public class Zadanie
         }
         else
         {
-            Regex imieRegex = new Regex(@"\[imie\d+\]");
             Regex liczbaRegex = new Regex(@"\[liczba\d+\]");
 
 
             //Wyjęcie zasad
 
             ZasadyLista = Zasady.Split("|").ToList();
-
-            // Wyjęcie imion
-            foreach (Match match in imieRegex.Matches(Pattern))
-            {
-                string key = match.Value;
-                if (!Imiona.ContainsKey(key))
-                {
-                    Imiona[key] = "";
-                }
-            }
 
             // Wyjęcie Liczb
             foreach (Match match in liczbaRegex.Matches(Pattern))
