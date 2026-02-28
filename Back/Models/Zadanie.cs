@@ -1,0 +1,140 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Data;
+using System.Net;
+using System.Security.Cryptography;
+using System.Text.RegularExpressions;
+using Microsoft.EntityFrameworkCore;
+using NCalc;
+
+namespace Math;
+
+public class Zadanie
+{
+    [Key]
+    public int Id { get; set; }
+    public string Temat { get; set; } = String.Empty;
+    public int IloscImion { get; set; }
+    public string Pattern { get; set; } = String.Empty;
+    public string Podpowiedz { get; set; } = String.Empty;
+    public string Zasady { get; set; } = String.Empty;
+    public int IloscLiczb { get; set; }
+    public string Wzor { get; set; } = string.Empty;
+
+    [NotMapped]
+    private string Rozwiazanie { get; set; } = string.Empty;
+    [NotMapped]
+    private Dictionary<string, int> Zmienne = new();
+    [NotMapped]
+    private Dictionary<string, string> Imiona = new();
+    [NotMapped]
+    private List<string> ZasadyLista = new();
+
+
+
+    public string WydobadzRozwiazanie()
+    {
+        if (Rozwiazanie != String.Empty)
+        {
+            return Rozwiazanie;
+        }
+        else
+        {
+            Regex imieRegex = new Regex(@"\[imie\d+\]");
+            Regex liczbaRegex = new Regex(@"\[liczba\d+\]");
+
+
+            //Wyjęcie zasad
+
+            ZasadyLista = Zasady.Split("|").ToList();
+
+            // Wyjęcie imion
+            foreach (Match match in imieRegex.Matches(Pattern))
+            {
+                string key = match.Value;
+                if (!Imiona.ContainsKey(key))
+                {
+                    Imiona[key] = "";
+                }
+            }
+
+            // Wyjęcie Liczb
+            foreach (Match match in liczbaRegex.Matches(Pattern))
+            {
+                string key = match.Value;
+                if (!Zmienne.ContainsKey(key))
+                {
+                    Zmienne[key] = 0;
+                }
+            }
+
+            //Generator liczb na podstawie zasad
+
+            foreach (string zasada in ZasadyLista)
+            {
+                Regex mniejsza = new(@"\[liczba\d+\]<\[liczba\d+\]min\d+");
+                Regex wieksza = new(@"\[liczba\d+\]>\[liczba\d+\]max\d+");
+
+                Random rng = new();
+
+                if (wieksza.IsMatch(zasada))
+                {
+                    List<string> liczby = zasada.Split(">").ToList();
+
+                    List<string> liczba1Max = liczby[1].Split("max").ToList();
+
+                    string liczba0 = liczby[0];
+
+                    string liczba1 = liczba1Max[0];
+
+                    int max = int.Parse(liczba1Max[1]);
+
+                    int randomNumber = rng.Next(Zmienne[liczba1], max);
+
+                    Zmienne[liczba0] = randomNumber;
+                }
+
+                else if (mniejsza.IsMatch(zasada))
+                {
+                    List<string> liczby = zasada.Split("<").ToList();
+
+                    List<string> liczba1Min = liczby[1].Split("min").ToList();
+
+                    string liczba0 = liczby[0];
+
+                    string liczba1 = liczba1Min[0];
+
+                    int min = int.Parse(liczba1Min[1]);
+
+                    Zmienne[liczba0] = rng.Next(min, Zmienne[liczba1]);
+                }
+            }
+
+
+            //Rozwiązanie
+
+            Rozwiazanie = Wzor;
+
+            Regex dzialanieRegex = new(@"\[(.*?)\]");
+
+            foreach (Match match in dzialanieRegex.Matches(Wzor))
+            {
+                string dzialanieOrg = match.Value;   // np. [liczba0]
+
+                if (Zmienne.TryGetValue(dzialanieOrg, out var value))
+                {
+                    Rozwiazanie = Rozwiazanie.Replace(dzialanieOrg, value.ToString());
+                }
+            }
+
+            var exp = new Expression(Rozwiazanie);
+            var result = exp.Evaluate();
+
+            Rozwiazanie = result.ToString()!;
+
+            return Rozwiazanie;
+        }
+    }
+}
