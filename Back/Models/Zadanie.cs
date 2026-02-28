@@ -117,12 +117,31 @@ public class Zadanie
                 {
                     List<string> regulamin = zasada.Split(";").ToList();
 
-                    List<string> liczbaAndMin = regulamin[1].Split("=").ToList();
+                    string liczba = regulamin[0].Split("=")[0];
 
-                    string liczba = liczbaAndMin[0];
+                    string minLiczba = regulamin[1];
+                    string maxLiczba = regulamin[2];
 
-                    int min = int.Parse(liczbaAndMin[1]);
-                    int max = int.Parse(regulamin[2]);
+                    int min = 0;
+                    int max = 0;
+
+                    if (liczbaRegex.IsMatch(minLiczba))
+                    {
+                        min = (int)Zmienne[minLiczba];
+                    }
+                    else
+                    {
+                        min = int.Parse(minLiczba);
+                    }
+
+                    if (liczbaRegex.IsMatch(maxLiczba))
+                    {
+                        max = (int)Zmienne[maxLiczba];
+                    }
+                    else
+                    {
+                        max = int.Parse(maxLiczba);
+                    }
 
                     Zmienne[liczba] = rng.Next(min, max);
                 }
@@ -130,14 +149,33 @@ public class Zadanie
                 {
                     List<string> regulamin = zasada.Split(";").ToList();
 
-                    List<string> liczbaAndMin = regulamin[1].Split("=").ToList();
+                    string liczba = regulamin[1].Split("=")[0];
 
-                    string liczba = liczbaAndMin[0];
+                    string minLiczba = regulamin[1];
+                    string maxLiczba = regulamin[2];
 
-                    double min = double.Parse(liczbaAndMin[1]);
-                    double max = double.Parse(regulamin[2]);
+                    double min = 0;
+                    double max = 0;
 
-                    Zmienne[liczba] = (double)NextDouble(rng, min, max);
+                    if (liczbaRegex.IsMatch(minLiczba))
+                    {
+                        min = Zmienne[minLiczba];
+                    }
+                    else
+                    {
+                        min = double.Parse(minLiczba);
+                    }
+
+                    if (liczbaRegex.IsMatch(maxLiczba))
+                    {
+                        max = Zmienne[maxLiczba];
+                    }
+                    else
+                    {
+                        max = double.Parse(maxLiczba);
+                    }
+
+                    Zmienne[liczba] = NextDouble(rng, min, max);
                 }
             }
 
