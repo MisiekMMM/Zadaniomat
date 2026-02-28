@@ -35,30 +35,48 @@ public class Zadanie
     private List<string> ZasadyLista = new();
     [NotMapped]
     private string Polecenie { get; set; } = string.Empty;
+    [NotMapped]
+    private string Hint { get; set; } = string.Empty;
+
+    public string WydobadzPodpowiedz()
+    {
+        WyodrebnijImiona();
+        WyodrebnijLiczby();
+
+        if (Hint != string.Empty)
+        {
+            return Hint;
+        }
+
+        Hint = Podpowiedz;
+
+        // Zamiana imion w podpowiedzi
+        foreach (var item in Imiona)
+        {
+            Hint = Hint.Replace(item.Key, item.Value.Value);
+        }
+
+        //Zamiana liczb w podpowiedzi
+        foreach (var item in Zmienne)
+        {
+            Hint = Hint.Replace(item.Key, item.Value.ToString());
+        }
+
+
+        return Hint;
+    }
 
     public string WydobadzPolecenie()
     {
+        WyodrebnijImiona();
+        WyodrebnijLiczby();
+
         if (Polecenie != string.Empty)
         {
             return Polecenie;
         }
 
-        Regex imieRegex = new Regex(@"\[imie\d+\]");
-
-        List<Imie> imies = DBManager.WylosujImiona(IloscImion);
-
-        int iterator = 0;
-
-        // Wyjęcie imion
-        foreach (Match match in imieRegex.Matches(Pattern))
-        {
-            string key = match.Value;
-            if (!Imiona.ContainsKey(key))
-            {
-                Imiona[key] = imies[iterator];
-            }
-            iterator++;
-        }
+        WyodrebnijImiona();
 
         Polecenie = Pattern;
 
@@ -97,6 +115,12 @@ public class Zadanie
             Polecenie = Polecenie.Replace(item.Key, item.Value.Value);
         }
 
+        // Zamiana wszystkich liczb w poleceniu
+        foreach (var item in Zmienne)
+        {
+            Polecenie = Polecenie.Replace(item.Key, item.Value.ToString());
+        }
+
 
         return Polecenie;
     }
@@ -109,131 +133,13 @@ public class Zadanie
         }
         else
         {
-            Regex liczbaRegex = new Regex(@"\[liczba\d+\]");
 
 
             //Wyjęcie zasad
 
             ZasadyLista = Zasady.Split("|").ToList();
 
-            // Wyjęcie Liczb
-            foreach (Match match in liczbaRegex.Matches(Pattern))
-            {
-                string key = match.Value;
-                if (!Zmienne.ContainsKey(key))
-                {
-                    Zmienne[key] = 0;
-                }
-            }
-
-            //Generator liczb na podstawie zasad
-
-            foreach (string zasada in ZasadyLista)
-            {
-                Regex mniejsza = new(@"\[liczba\d+\]<\[liczba\d+\]min\d+");
-                Regex wieksza = new(@"\[liczba\d+\]>\[liczba\d+\]max\d+");
-
-                Regex calkowitaLosowa = new(@"^\[.*?\]=CL;(-?\d+|\[.*?\]);(-?\d+|\[.*?\])$");
-                Regex losowa = new(@"^\[.*?\]=?L;(-?\d+(?:\.\d+)?|\[.*?\]);(-?\d+(?:\.\d+)?|\[.*?\])$");
-
-                Random rng = new();
-
-                if (wieksza.IsMatch(zasada))
-                {
-                    List<string> liczby = zasada.Split(">").ToList();
-
-                    List<string> liczba1Max = liczby[1].Split("max").ToList();
-
-                    string liczba0 = liczby[0];
-
-                    string liczba1 = liczba1Max[0];
-
-                    int max = int.Parse(liczba1Max[1]);
-
-                    int randomNumber = rng.Next((int)Zmienne[liczba1], max);
-
-                    Zmienne[liczba0] = randomNumber;
-                }
-                else if (mniejsza.IsMatch(zasada))
-                {
-                    List<string> liczby = zasada.Split("<").ToList();
-
-                    List<string> liczba1Min = liczby[1].Split("min").ToList();
-
-                    string liczba0 = liczby[0];
-
-                    string liczba1 = liczba1Min[0];
-
-                    int min = int.Parse(liczba1Min[1]);
-
-                    Zmienne[liczba0] = rng.Next(min, (int)Zmienne[liczba1]);
-                }
-                else if (calkowitaLosowa.IsMatch(zasada))
-                {
-                    List<string> regulamin = zasada.Split(";").ToList();
-
-                    string liczba = regulamin[0].Split("=")[0];
-
-                    string minLiczba = regulamin[1];
-                    string maxLiczba = regulamin[2];
-
-                    int min = 0;
-                    int max = 0;
-
-                    if (liczbaRegex.IsMatch(minLiczba))
-                    {
-                        min = (int)Zmienne[minLiczba];
-                    }
-                    else
-                    {
-                        min = int.Parse(minLiczba);
-                    }
-
-                    if (liczbaRegex.IsMatch(maxLiczba))
-                    {
-                        max = (int)Zmienne[maxLiczba];
-                    }
-                    else
-                    {
-                        max = int.Parse(maxLiczba);
-                    }
-
-                    Zmienne[liczba] = rng.Next(min, max);
-                }
-                else if (losowa.IsMatch(zasada))
-                {
-                    List<string> regulamin = zasada.Split(";").ToList();
-
-                    string liczba = regulamin[1].Split("=")[0];
-
-                    string minLiczba = regulamin[1];
-                    string maxLiczba = regulamin[2];
-
-                    double min = 0;
-                    double max = 0;
-
-                    if (liczbaRegex.IsMatch(minLiczba))
-                    {
-                        min = Zmienne[minLiczba];
-                    }
-                    else
-                    {
-                        min = double.Parse(minLiczba);
-                    }
-
-                    if (liczbaRegex.IsMatch(maxLiczba))
-                    {
-                        max = Zmienne[maxLiczba];
-                    }
-                    else
-                    {
-                        max = double.Parse(maxLiczba);
-                    }
-
-                    Zmienne[liczba] = NextDouble(rng, min, max);
-                }
-            }
-
+            WyodrebnijLiczby();
 
             //Rozwiązanie
 
@@ -266,6 +172,158 @@ public class Zadanie
             }
 
             return Rozwiazanie;
+        }
+    }
+
+    private void WyodrebnijLiczby()
+    {
+        if (Zmienne.Count != 0)
+        {
+            return;
+        }
+
+        Regex liczbaRegex = new Regex(@"\[liczba\d+\]");
+
+        // Wyjęcie Liczb
+        foreach (Match match in liczbaRegex.Matches(Pattern))
+        {
+            string key = match.Value;
+            if (!Zmienne.ContainsKey(key))
+            {
+                Zmienne[key] = 0;
+            }
+        }
+
+        //Generator liczb na podstawie zasad
+
+        foreach (string zasada in ZasadyLista)
+        {
+            Regex mniejsza = new(@"\[liczba\d+\]<\[liczba\d+\]min\d+");
+            Regex wieksza = new(@"\[liczba\d+\]>\[liczba\d+\]max\d+");
+
+            Regex calkowitaLosowa = new(@"^\[.*?\]=CL;(-?\d+|\[.*?\]);(-?\d+|\[.*?\])$");
+            Regex losowa = new(@"^\[.*?\]=?L;(-?\d+(?:\.\d+)?|\[.*?\]);(-?\d+(?:\.\d+)?|\[.*?\])$");
+
+            Random rng = new();
+
+            if (wieksza.IsMatch(zasada))
+            {
+                List<string> liczby = zasada.Split(">").ToList();
+
+                List<string> liczba1Max = liczby[1].Split("max").ToList();
+
+                string liczba0 = liczby[0];
+
+                string liczba1 = liczba1Max[0];
+
+                int max = int.Parse(liczba1Max[1]);
+
+                int randomNumber = rng.Next((int)Zmienne[liczba1], max);
+
+                Zmienne[liczba0] = randomNumber;
+            }
+            else if (mniejsza.IsMatch(zasada))
+            {
+                List<string> liczby = zasada.Split("<").ToList();
+
+                List<string> liczba1Min = liczby[1].Split("min").ToList();
+
+                string liczba0 = liczby[0];
+
+                string liczba1 = liczba1Min[0];
+
+                int min = int.Parse(liczba1Min[1]);
+
+                Zmienne[liczba0] = rng.Next(min, (int)Zmienne[liczba1]);
+            }
+            else if (calkowitaLosowa.IsMatch(zasada))
+            {
+                List<string> regulamin = zasada.Split(";").ToList();
+
+                string liczba = regulamin[0].Split("=")[0];
+
+                string minLiczba = regulamin[1];
+                string maxLiczba = regulamin[2];
+
+                int min = 0;
+                int max = 0;
+
+                if (liczbaRegex.IsMatch(minLiczba))
+                {
+                    min = (int)Zmienne[minLiczba];
+                }
+                else
+                {
+                    min = int.Parse(minLiczba);
+                }
+
+                if (liczbaRegex.IsMatch(maxLiczba))
+                {
+                    max = (int)Zmienne[maxLiczba];
+                }
+                else
+                {
+                    max = int.Parse(maxLiczba);
+                }
+
+                Zmienne[liczba] = rng.Next(min, max);
+            }
+            else if (losowa.IsMatch(zasada))
+            {
+                List<string> regulamin = zasada.Split(";").ToList();
+
+                string liczba = regulamin[1].Split("=")[0];
+
+                string minLiczba = regulamin[1];
+                string maxLiczba = regulamin[2];
+
+                double min = 0;
+                double max = 0;
+
+                if (liczbaRegex.IsMatch(minLiczba))
+                {
+                    min = Zmienne[minLiczba];
+                }
+                else
+                {
+                    min = double.Parse(minLiczba);
+                }
+
+                if (liczbaRegex.IsMatch(maxLiczba))
+                {
+                    max = Zmienne[maxLiczba];
+                }
+                else
+                {
+                    max = double.Parse(maxLiczba);
+                }
+
+                Zmienne[liczba] = NextDouble(rng, min, max);
+            }
+        }
+    }
+    private void WyodrebnijImiona()
+    {
+        if (Imiona.Count != 0)
+        {
+            return;
+        }
+
+        Regex imieRegex = new Regex(@"\[imie\d+\]");
+
+        List<Imie> imies = DBManager.WylosujImiona(IloscImion);
+
+        int iterator = 0;
+
+        // Wyjęcie imion
+        foreach (Match match in imieRegex.Matches(Pattern))
+        {
+            string key = match.Value;
+            if (!Imiona.ContainsKey(key))
+            {
+                Imiona[key] = imies[iterator];
+            }
+            iterator++;
         }
     }
 

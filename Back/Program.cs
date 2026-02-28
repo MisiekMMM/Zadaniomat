@@ -40,8 +40,11 @@ public static class Program
 
         Zadanie zadanie = zadania[0];
 
+
+        zadanie.WydobadzPodpowiedz();
         zadanie.WydobadzPolecenie();
         zadanie.WydobadzRozwiazanie();
+
 
         var builder = WebApplication.CreateBuilder(args);
 
