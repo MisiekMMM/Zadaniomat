@@ -71,6 +71,6 @@ public static class Program
             return Results.Json(new { received = body });
         });
 
-        app.Run("http://localhost:5005");
+        app.Run(Config.ServerURL);
     }
 }
