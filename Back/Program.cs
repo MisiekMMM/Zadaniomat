@@ -18,7 +18,7 @@ public static class Program
             Podpowiedz = "Podziel [liczba0] przez [liczba1]",
             Zasady = "[liczba0]>[liczba1]max20",
             IloscLiczb = 2,
-            Wzor = "[liczba0]/[liczba1]"
+            Wzor = "[imie0] ma {[liczba0]/[liczba1]} jabłek"
         });
 
         db.SaveChanges();

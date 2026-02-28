@@ -4,6 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Data;
 using System.Net;
+using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
@@ -117,22 +118,31 @@ public class Zadanie
 
             Rozwiazanie = Wzor;
 
-            Regex dzialanieRegex = new(@"\[(.*?)\]");
+            Regex dzialanieRegex = new(@"\{.*?\}");
 
-            foreach (Match match in dzialanieRegex.Matches(Wzor))
+            foreach (Match matchDzialanie in dzialanieRegex.Matches(Rozwiazanie))
             {
-                string dzialanieOrg = match.Value;   // np. [liczba0]
+                string dzialanie = matchDzialanie.Value;
 
-                if (Zmienne.TryGetValue(dzialanieOrg, out var value))
+
+
+                Regex dzialanieLiczbaRegex = new(@"\[(.*?)\]");
+
+                foreach (Match match in dzialanieLiczbaRegex.Matches(Wzor))
                 {
-                    Rozwiazanie = Rozwiazanie.Replace(dzialanieOrg, value.ToString());
+                    string liczbaOrg = match.Value;   // np. [liczba0]
+
+                    if (Zmienne.TryGetValue(liczbaOrg, out var value))
+                    {
+                        dzialanie = dzialanie.Replace(liczbaOrg, value.ToString());
+                    }
                 }
+
+                var exp = new Expression(dzialanie);
+                var result = exp.Evaluate();
+
+                Rozwiazanie = Rozwiazanie.Replace(matchDzialanie.Value, result.ToString());
             }
-
-            var exp = new Expression(Rozwiazanie);
-            var result = exp.Evaluate();
-
-            Rozwiazanie = result.ToString()!;
 
             return Rozwiazanie;
         }
