@@ -11,7 +11,10 @@ async function GetGet() {
     const ilosc = document.getElementById("ilosc").value;
 
     const response = await fetch(
-        `http://localhost:5005/api/getMath?temat=${encodeURIComponent(temat)}&poziom=${encodeURIComponent(poziom)}&calkowite=${calkowite}&ilosc=${ilosc}`
+        `/api/getMath?temat=${encodeURIComponent(temat)}&poziom=${encodeURIComponent(poziom)}&calkowite=${calkowite}&ilosc=${ilosc}`, {
+            method: "GET",
+            credentials: "include"
+        }
     );
 
     const text = await response.text();

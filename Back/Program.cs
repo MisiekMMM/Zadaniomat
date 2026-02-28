@@ -1,5 +1,6 @@
-using System;
-using System.Net;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 
 namespace Math;
 
@@ -7,73 +8,52 @@ public static class Program
 {
     public static void Main(string[] args)
     {
-        using var db = new AppDbContext();
+        // Test users
+        var users = new Dictionary<string, string>
+        {
+            { "user1", "1234" },
+            { "user2", "password2" }
+        };
 
+        using var db = new AppDbContext();
         db.Database.EnsureCreated();
 
-        // db.Add(new Zadanie()
-        // {
-        //     Temat = "Ułamki zwykłe",
-        //     IloscImion = 2,
-        //     Pattern = "[imie0] ma [liczba0] jabłka i podzielił je na [liczba1] ile jabłek ma [imie0]",
-        //     Podpowiedz = "Podziel [liczba0] przez [liczba1]",
-        //     Zasady = "[liczba1]=CL;-10;100|[liczba0]>[liczba1]max300",
-        //     IloscLiczb = 2,
-        //     Wzor = "[imie0] ma {[liczba0]/[liczba1]} jabłek"
-        // });
-
-        // db.Add(new Imie()
-        // {
-        //     Value = "Michał",
-        //     Plec = 'M'
-        // });
-
-        // db.Add(new Imie()
-        // {
-        //     Value = "Maciejka",
-        //     Plec = 'K'
-        // });
-
+        // Example: preload some data if needed
         // db.SaveChanges();
-
-        List<Zadanie> zadania = DBManager.ZnajdzPoTemacie("Ułamki zwykłe");
-
-        Zadanie zadanie = zadania[0];
-
-        zadanie.Rozwiaz();
-
 
         var builder = WebApplication.CreateBuilder(args);
 
-        builder.Services.AddCors(options =>
-        {
-            options.AddPolicy("AllowFrontend",
-                policy =>
-                {
-                    policy
-                        .WithOrigins("http://127.0.0.1:5500")
-                        .AllowAnyMethod()
-                        .AllowAnyHeader();
-                });
-        });
+        // Cookie authentication
+        builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+            .AddCookie(options =>
+            {
+                options.LoginPath = "/login";          // redirect here if not authenticated
+                options.Cookie.HttpOnly = true;
+                options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+                options.ExpireTimeSpan = TimeSpan.FromDays(7); // persistent cookie
+                options.SlidingExpiration = true;
+            });
+
+        builder.Services.AddAuthorization();
 
         var app = builder.Build();
 
-        app.UseCors("AllowFrontend");
+        // Serve frontend from wwwroot
+        app.UseDefaultFiles();  // serves index.html automatically
+        app.UseStaticFiles();   // serves JS, CSS, images
 
-        app.MapGet("/", (string message, string type) =>
-        {
-            return Results.Json(new
-            {
-                receivedMessage = message,
-                receivedType = type
-            });
-        });
+        app.UseAuthentication();
+        app.UseAuthorization();
 
-        app.MapGet("/api/getMath/", (string temat, string poziom, bool calkowite, int ilosc) =>
+        // ------------------- Endpoints -------------------
+
+        // Test endpoint (not protected)
+        //app.MapGet("/", () => Results.Json(new { message = "Welcome!" }));
+
+        // Protected math endpoint
+        app.MapGet("/api/getMath", (string temat, string poziom, bool calkowite, int ilosc) =>
         {
             List<Zadanie> dobraneZadania = DBManager.WybierzZadania(temat, int.Parse(poziom));
-
             List<ZadanieOdpowiedz> zadania = new();
 
             foreach (Zadanie z in dobraneZadania)
@@ -81,20 +61,57 @@ public static class Program
                 zadania.Add(z.Rozwiaz());
             }
 
-            return Results.Json(new
-            {
-                z = zadania
-            });
-        });
+            return Results.Json(new { z = zadania });
+        }).RequireAuthorization();
 
+        // Echo endpoint (not protected)
         app.MapPost("/echo", async (HttpRequest request) =>
         {
             var body = await new StreamReader(request.Body).ReadToEndAsync();
             return Results.Json(new { received = body });
         });
 
-        app.Run(Config.ServerURL);
+        // Login
+        app.MapPost("/login", async (UserLogin login, HttpContext context) =>
+        {
+            if (users.TryGetValue(login.Username, out var pwd) && pwd == login.Password)
+            {
+                var claims = new List<Claim> { new Claim(ClaimTypes.Name, login.Username) };
+                var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+                var principal = new ClaimsPrincipal(identity);
+
+                // Persistent cookie
+                var authProperties = new AuthenticationProperties
+                {
+                    IsPersistent = true,
+                    ExpiresUtc = DateTimeOffset.UtcNow.AddDays(7),
+                    AllowRefresh = true
+                };
+
+                await context.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal, authProperties);
+                return Results.Ok(new { message = "Logged in!" });
+            }
+
+            return Results.Unauthorized();
+        });
+
+        // Logout
+        app.MapPost("/logout", async (HttpContext context) =>
+        {
+            await context.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            return Results.Ok(new { message = "Logged out!" });
+        });
+
+        // Secure test endpoint
+        app.MapGet("/secure", (ClaimsPrincipal user) =>
+        {
+            return Results.Ok(new { message = $"Hello, {user.Identity?.Name}!" });
+        }).RequireAuthorization();
+
+        // ---------------------------------------------------
+
+        app.Run(Config.ServerURL); // e.g., http://localhost:5005
     }
 
-
+    record UserLogin(string Username, string Password);
 }

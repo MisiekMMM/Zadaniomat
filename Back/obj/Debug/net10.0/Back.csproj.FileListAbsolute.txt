@@ -62,3 +62,15 @@ D:\Projekty\Web\MathDatabase\Back\obj\Debug\net10.0\Back.pdb
 D:\Projekty\Web\MathDatabase\Back\obj\Debug\net10.0\Back.genruntimeconfig.cache
 D:\Projekty\Web\MathDatabase\Back\obj\Debug\net10.0\ref\Back.dll
 D:\Projekty\Web\MathDatabase\Back\bin\Debug\net10.0\NCalc.dll
+D:\Projekty\Web\MathDatabase\Back\bin\Debug\net10.0\Microsoft.AspNetCore.Authentication.JwtBearer.dll
+D:\Projekty\Web\MathDatabase\Back\bin\Debug\net10.0\Microsoft.IdentityModel.Abstractions.dll
+D:\Projekty\Web\MathDatabase\Back\bin\Debug\net10.0\Microsoft.IdentityModel.JsonWebTokens.dll
+D:\Projekty\Web\MathDatabase\Back\bin\Debug\net10.0\Microsoft.IdentityModel.Logging.dll
+D:\Projekty\Web\MathDatabase\Back\bin\Debug\net10.0\Microsoft.IdentityModel.Protocols.dll
+D:\Projekty\Web\MathDatabase\Back\bin\Debug\net10.0\Microsoft.IdentityModel.Protocols.OpenIdConnect.dll
+D:\Projekty\Web\MathDatabase\Back\bin\Debug\net10.0\Microsoft.IdentityModel.Tokens.dll
+D:\Projekty\Web\MathDatabase\Back\bin\Debug\net10.0\System.IdentityModel.Tokens.Jwt.dll
+D:\Projekty\Web\MathDatabase\Back\bin\Debug\net10.0\Back.staticwebassets.runtime.json
+D:\Projekty\Web\MathDatabase\Back\obj\Debug\net10.0\compressed\i971k17zdj-{0}-r0why0zgq0-r0why0zgq0.gz
+D:\Projekty\Web\MathDatabase\Back\obj\Debug\net10.0\compressed\kgjrnzp70t-{0}-0w58xqyfyo-0w58xqyfyo.gz
+D:\Projekty\Web\MathDatabase\Back\obj\Debug\net10.0\compressed\1v6iw1q23w-{0}-szy97qbqjz-szy97qbqjz.gz
