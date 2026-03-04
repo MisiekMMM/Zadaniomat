@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Math App</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 20px;
+        }
+
+        input,
+        button {
+            margin: 5px;
+        }
+
+        #response {
+            margin-top: 15px;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Math App</h1>
+
+    <div id="loginDiv">
+        <h2>Login</h2>
+        <input type="text" id="username" placeholder="Username">
+        <input type="password" id="password" placeholder="Password">
+        <button id="btnLogin">Login</button>
+        <p id="loginMsg"></p>
+    </div>
+
+    <div id="appDiv" style="display:none;">
+        <h2>Get Math Problems</h2>
+        <input type="text" id="temat" placeholder="Temat">
+        <input type="number" id="poziom" placeholder="Poziom">
+        <input type="checkbox" id="calkowite"> Only integers
+        <input type="number" id="ilosc" placeholder="Ilość">
+        <button id="btnCall">Get Problems</button>
+        <button id="btnSecure">Check Secure</button>
+        <button id="btnLogout">Logout</button>
+        <div id="response"></div>
+    </div>
+
+    <script>
+        const loginDiv = document.getElementById("loginDiv");
+        const appDiv = document.getElementById("appDiv");
+        const responseLabel = document.getElementById("response");
+        const loginMsg = document.getElementById("loginMsg");
+
+        // ----------------- LOGIN -----------------
+        document.getElementById("btnLogin").addEventListener("click", async () => {
+            const username = document.getElementById("username").value;
+            const password = document.getElementById("password").value;
+
+            const resp = await fetch("/login", {
+                method: "POST",
+                credentials: "include",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ Username: username, Password: password })
+            });
+
+            if (resp.ok) {
+                loginDiv.style.display = "none";
+                appDiv.style.display = "block";
+                loginMsg.textContent = "";
+                responseLabel.textContent = "Logged in!";
+            } else {
+                loginMsg.textContent = "Login failed!";
+            }
+        });
+
+        // ----------------- GET MATH -----------------
+        document.getElementById("btnCall").addEventListener("click", async () => {
+            const temat = encodeURIComponent(document.getElementById("temat").value);
+            const poziom = document.getElementById("poziom").value;
+            const calkowite = document.getElementById("calkowite").checked;
+            const ilosc = document.getElementById("ilosc").value;
+
+            const resp = await fetch(`/api/getMath?temat=${temat}&poziom=${poziom}&calkowite=${calkowite}&ilosc=${ilosc}`, {
+                method: "GET",
+                credentials: "include"
+            });
+
+            if (resp.status === 401 || resp.redirected) {
+                window.location.href = "/login.html"; // redirect to login if not authenticated
+                return;
+            }
+
+            const data = await resp.json();
+            responseLabel.textContent = JSON.stringify(data, null, 2);
+        });
+
+        // ----------------- CHECK SECURE -----------------
+        document.getElementById("btnSecure").addEventListener("click", async () => {
+            const resp = await fetch("/secure", { method: "GET", credentials: "include" });
+
+            if (resp.status === 401 || resp.redirected) {
+                window.location.href = "/login.html";
+                return;
+            }
+
+            const data = await resp.json();
+            responseLabel.textContent = JSON.stringify(data, null, 2);
+        });
+
+        // ----------------- LOGOUT -----------------
+        document.getElementById("btnLogout").addEventListener("click", async () => {
+            await fetch("/logout", { method: "POST", credentials: "include" });
+            appDiv.style.display = "none";
+            loginDiv.style.display = "block";
+            responseLabel.textContent = "Logged out!";
+        });
+    </script>
+</body>
+
+</html>
