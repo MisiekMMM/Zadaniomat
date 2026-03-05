@@ -2,10 +2,10 @@
 packages = ["dotnet-sdk-8.0"]
 
 [phases.install]
-commands = ["dotnet restore Back/Back.csproj"]
+commands = ["dotnet restore Back.csproj"]
 
 [phases.build]
-commands = ["dotnet publish Back/Back.csproj -c Release -o out"]
+commands = ["dotnet publish Back.csproj -c Release -o out"]
 
 [phases.start]
-commands = ["ASPNETCORE_URLS=http://0.0.0.0:${PORT:-3000} dotnet Back/out/Back.dll"]
+commands = ["ASPNETCORE_URLS=http://0.0.0.0:${PORT:-3000} dotnet out/Back.dll"]
