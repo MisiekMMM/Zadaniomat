@@ -4,27 +4,14 @@
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <RestorePackagesPath>$(MSBuildProjectDirectory)/.nuget/packages</RestorePackagesPath>
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Authentication -->
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.8" />
-
-    <!-- EF Core -->
-    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.8" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.8" />
-
-    <!-- Explicitly include analyzers to avoid NETSDK1064 -->
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Analyzers" Version="8.0.8" PrivateAssets="all" />
-
-    <!-- Expression evaluation -->
-    <PackageReference Include="NCalcSync" Version="5.12.0" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <!-- Ignore EF Core snapshot/metadata during build on Linux -->
-    <Compile Remove="**/*.Designer.cs" />
-  </ItemGroup>
+  <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.8" />
+  <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.8" />
+  <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.8" />
+  <PackageReference Include="Microsoft.EntityFrameworkCore.Analyzers" Version="8.0.8" PrivateAssets="all" />
+  <PackageReference Include="NCalcSync" Version="5.12.0" />
+</ItemGroup>
 
 </Project>
