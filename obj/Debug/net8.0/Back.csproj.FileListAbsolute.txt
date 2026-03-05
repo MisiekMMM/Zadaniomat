@@ -1,0 +1,8 @@
+D:\Projekty\Web\MathDatabase\obj\Debug\net8.0\Back.csproj.AssemblyReference.cache
+D:\Projekty\Web\MathDatabase\obj\Debug\net8.0\rpswa.dswa.cache.json
+D:\Projekty\Web\MathDatabase\obj\Debug\net8.0\Back.GeneratedMSBuildEditorConfig.editorconfig
+D:\Projekty\Web\MathDatabase\obj\Debug\net8.0\Back.AssemblyInfoInputs.cache
+D:\Projekty\Web\MathDatabase\obj\Debug\net8.0\Back.AssemblyInfo.cs
+D:\Projekty\Web\MathDatabase\obj\Debug\net8.0\Back.csproj.CoreCompileInputs.cache
+D:\Projekty\Web\MathDatabase\obj\Debug\net8.0\Back.MvcApplicationPartsAssemblyInfo.cache
+D:\Projekty\Web\MathDatabase\obj\Debug\net8.0\Back.sourcelink.json

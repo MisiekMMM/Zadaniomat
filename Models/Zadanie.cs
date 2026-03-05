@@ -10,7 +10,6 @@ using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using NCalc;
-
 namespace Math;
 
 public class Zadanie
