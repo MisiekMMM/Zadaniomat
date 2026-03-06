@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Security.Cryptography;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 
@@ -8,18 +9,47 @@ public static class Program
 {
     public static void Main(string[] args)
     {
-        // Test users
-        var users = new Dictionary<string, string>
+
+        using (var db = new AppDbContext())
         {
-            { "user1", "1234" },
-            { "user2", "password2" }
-        };
+            db.Database.EnsureCreated();
+        }
+        ;
 
-        using var db = new AppDbContext();
-        db.Database.EnsureCreated();
+        // using (var db = new AppDbContext())
+        // {
+        //     db.Add(new Zadanie()
+        //     {
+        //         Temat = "Ułamki zwykłe",
+        //         IloscImion = 2,
+        //         Pattern = "[imie0] ma [liczba0] jabłka i podzielił je na [liczba1] ile jabłek ma [imie0]",
+        //         Podpowiedz = "Podziel [liczba0] przez [liczba1]",
+        //         Zasady = "[liczba1]=CL;-10;100|[liczba0]>[liczba1]max300",
+        //         IloscLiczb = 2,
+        //         Wzor = "[imie0] ma {[liczba0]/[liczba1]} jabłek",
+        //         PoziomTrudnosci = 1
+        //     });
 
-        // Example: preload some data if needed
-        // db.SaveChanges();
+        //     db.Add(new Imie()
+        //     {
+        //         Value = "Michał",
+        //         Plec = 'M'
+        //     });
+
+        //     db.Add(new Imie()
+        //     {
+        //         Value = "Maciejka",
+        //         Plec = 'K'
+        //     });
+
+        //     db.Add(new Uzytkownik()
+        //     {
+        //         Username = "user1",
+        //         Password = "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4"
+        //     });
+
+        //     db.SaveChanges();
+        // }
 
         var builder = WebApplication.CreateBuilder(args);
 
@@ -74,7 +104,23 @@ public static class Program
         // Login
         app.MapPost("/login", async (UserLogin login, HttpContext context) =>
         {
-            if (users.TryGetValue(login.Username, out var pwd) && pwd == login.Password)
+            // using (SHA256 sHA = SHA256.Create())
+            // {
+            //     string hash = Hasher.HashSha256("1234", sHA);
+            // }
+
+            string hashedPassword = "";
+
+            using (SHA256 sHA = SHA256.Create())
+            {
+                hashedPassword = Hasher.HashSha256(login.Password, sHA);
+            }
+
+            ZnalezionyUzytkownik found = await DBManager.WydobadzHasloZNazwyUzytkownika(login.Username);
+
+            string userHash = found.Znaleziono == true ? found.Uzytkownik.Password : "";
+
+            if (found.Znaleziono && userHash == hashedPassword)
             {
                 var claims = new List<Claim> { new Claim(ClaimTypes.Name, login.Username) };
                 var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
@@ -89,7 +135,7 @@ public static class Program
                 };
 
                 await context.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal, authProperties);
-                return Results.Ok(new { message = "Logged in!" });
+                return Results.Ok(new { message = "Zalogowano!" });
             }
 
             return Results.Unauthorized();
@@ -110,9 +156,14 @@ public static class Program
 
         // ---------------------------------------------------
 
-        //app.Run(Config.ServerURL); // e.g., http://localhost:5005
-        var port = Environment.GetEnvironmentVariable("PORT") ?? "5000";
-        app.Run();
+        if (File.Exists("sussyBaka"))
+        {
+            app.Run(Config.ServerURL); // e.g., http://localhost:5005
+        }
+        else
+        {
+            app.Run();
+        }
     }
 
     record UserLogin(string Username, string Password);

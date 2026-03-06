@@ -5,3 +5,5 @@ obj/
 Dockerfile
 docker-compose*
 node_modules/
+sussyBaka
+*.sln

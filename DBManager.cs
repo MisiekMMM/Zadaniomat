@@ -7,6 +7,20 @@ public static class DBManager
 {
     private static readonly Random rng = new Random();
 
+    public async static Task<ZnalezionyUzytkownik> WydobadzHasloZNazwyUzytkownika(string nazwaUzytkownika)
+    {
+        using (var db = new AppDbContext())
+        {
+            var uzytkownik = await db.Uzytkownicy.Where(user => user.Username == nazwaUzytkownika)
+            .Select(user => new Uzytkownik() { Id = user.Id, Username = user.Username, Password = user.Password })
+            .FirstOrDefaultAsync();
+
+            bool czyZnaleziono = uzytkownik != null;
+
+            return new ZnalezionyUzytkownik(czyZnaleziono, uzytkownik!);
+        }
+    }
+
     public static List<Zadanie> WybierzZadania(string temat, int level, int ilosc = 1)
     {
         using var db = new AppDbContext();

@@ -166,10 +166,10 @@ public class Zadanie
                     }
                 }
 
-                var exp = new Expression(dzialanie);
+                var exp = new Expression(dzialanie.Replace("{", "").Replace("}", ""));
                 var result = exp.Evaluate();
 
-                Rozwiazanie = Rozwiazanie.Replace(matchDzialanie.Value, result.ToString());
+                Rozwiazanie = Rozwiazanie.Replace(matchDzialanie.Value, result!.ToString());
             }
 
             // Zamiana imion w rozwiązaniu
