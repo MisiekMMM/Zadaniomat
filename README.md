@@ -83,9 +83,7 @@ $ cd Back
 # Rozpocznij Projekt
 $ dotnet run
 
-# Serwer uruchomi się na <http://localhost:5005>
-
-# Uruchom plik Front/index.html aby otworzyć stronę klienta
+# Aplikacja uruchomi się na <http://localhost:5005>
 ```
 
 ## :memo: Licencja

@@ -163,10 +163,24 @@ public class Zadanie
                     if (Zmienne.TryGetValue(liczbaOrg, out var value))
                     {
                         dzialanie = dzialanie.Replace(liczbaOrg, value.ToString());
+
                     }
                 }
 
                 var exp = new Expression(dzialanie.Replace("{", "").Replace("}", ""));
+
+
+                // Funkcja niestandardowa
+                exp.EvaluateFunction += (name, args) =>
+                {
+                    if (name == "Ulamek")
+                    {
+                        int licznik = Convert.ToInt32(args.Parameters[0].Evaluate());
+                        int mianownik = Convert.ToInt32(args.Parameters[1].Evaluate());
+                        args.Result = new Ulamek(licznik, mianownik);
+                    }
+                };
+
                 var result = exp.Evaluate();
 
                 Rozwiazanie = Rozwiazanie.Replace(matchDzialanie.Value, result!.ToString());

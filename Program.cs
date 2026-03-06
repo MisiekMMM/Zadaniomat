@@ -51,6 +51,20 @@ public static class Program
         //     db.SaveChanges();
         // }
 
+        Zadanie testoweZadanie = new Zadanie()
+        {
+            Temat = "Ułamki zwykłe",
+            IloscImion = 0,
+            Pattern = "a) Ulamek([liczba1],[liczba2]) + Ulamek([liczba3],[liczba4])",
+            Podpowiedz = "Podziel [liczba0] przez [liczba1]",
+            Zasady = "[liczba1]=CL;1;5|[liczba2]>[liczba1]max10|[liczba3]=CL;1;5|[liczba4]>[liczba3]max10",
+            IloscLiczb = 2,
+            Wzor = "{Ulamek([liczba1],[liczba2]) + Ulamek([liczba3],[liczba4])}",
+            PoziomTrudnosci = 1
+        };
+
+        var rozwiazanie = testoweZadanie.Rozwiaz();
+
         var builder = WebApplication.CreateBuilder(args);
 
         // Cookie authentication

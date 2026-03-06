@@ -1,47 +1,40 @@
-using System;
 
 namespace Math;
 
 public class Ulamek
 {
-    public int licznik { get; set; }
-    public int mianownik { get; set; }
+    public int Licznik { get; }
+    public int Mianownik { get; }
 
     public Ulamek(int licznik, int mianownik)
     {
-        this.licznik = licznik;
-        this.mianownik = mianownik;
+        if (mianownik == 0) throw new DivideByZeroException();
+        int nwd = NWD(licznik, mianownik);
+        Licznik = licznik / nwd;
+        Mianownik = mianownik / nwd;
     }
 
-    public void Skroc()
+    public static Ulamek operator +(Ulamek a, Ulamek b)
     {
-        int nwd = Nwd(licznik, mianownik);
-
-        licznik /= nwd;
-        mianownik /= nwd;
+        int licznik = a.Licznik * b.Mianownik + b.Licznik * a.Mianownik;
+        int mianownik = a.Mianownik * b.Mianownik;
+        return new Ulamek(licznik, mianownik);
     }
 
-    int Nwd(int a, int b)
+    public static Ulamek operator -(Ulamek a, Ulamek b)
     {
-        while (a * b != 0)
-        {
-            if (a > b)
-            {
-                a %= b;
-            }
-            else
-            {
-                b %= a;
-            }
-        }
-
-        if (a > b)
-        {
-            return a;
-        }
-        else
-        {
-            return b;
-        }
+        int licznik = a.Licznik * b.Mianownik - b.Licznik * a.Mianownik;
+        int mianownik = a.Mianownik * b.Mianownik;
+        return new Ulamek(licznik, mianownik);
     }
+
+    public static Ulamek operator *(Ulamek a, Ulamek b)
+        => new Ulamek(a.Licznik * b.Licznik, a.Mianownik * b.Mianownik);
+
+    public static Ulamek operator /(Ulamek a, Ulamek b)
+        => new Ulamek(a.Licznik * b.Mianownik, a.Mianownik * b.Licznik);
+
+    public override string ToString() => $"{Licznik}/{Mianownik}";
+
+    private static int NWD(int a, int b) => b == 0 ? a : NWD(b, a % b);
 }
