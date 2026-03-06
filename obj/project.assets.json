@@ -2047,7 +2047,7 @@
     ]
   },
   "packageFolders": {
-    "D:\\Projekty\\Web\\MathDatabase\\.nuget\\packages": {}
+    "C:\\Users\\Michal\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
@@ -2055,7 +2055,7 @@
       "projectUniqueName": "D:\\Projekty\\Web\\MathDatabase\\Back.csproj",
       "projectName": "Back",
       "projectPath": "D:\\Projekty\\Web\\MathDatabase\\Back.csproj",
-      "packagesPath": "D:\\Projekty\\Web\\MathDatabase\\.nuget\\packages",
+      "packagesPath": "C:\\Users\\Michal\\.nuget\\packages\\",
       "outputPath": "D:\\Projekty\\Web\\MathDatabase\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
