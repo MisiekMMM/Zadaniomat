@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>User Panel</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <nav>
+        <button onclick="navigate('main')">Main</button>
+        <button onclick="navigate('login')">Login</button>
+        <button onclick="navigate('panel')">User Panel</button>
+        <button onclick="logout()">Logout</button>
+    </nav>
+
+    <h1>User Panel</h1>
+    <p id="welcomeMsg">Loading...</p>
+    <div>
+        <button onclick="getMath()">Get Math Tasks</button>
+        <pre id="mathOutput"></pre>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script src="js/main.js"></script>
+</body>
+
+</html>

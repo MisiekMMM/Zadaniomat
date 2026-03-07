@@ -1,0 +1,5 @@
+body { font-family: Arial, sans-serif; margin: 20px; }
+nav { margin-bottom: 20px; }
+nav button { margin-right: 10px; }
+form label { display: block; margin: 5px 0; }
+pre { background: #f4f4f4; padding: 10px; border: 1px solid #ccc; }

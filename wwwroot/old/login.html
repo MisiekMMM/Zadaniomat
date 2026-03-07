@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <nav>
+        <button onclick="navigate('main')">Main</button>
+        <button onclick="navigate('login')">Login</button>
+        <button onclick="navigate('panel')">User Panel</button>
+    </nav>
+
+    <h1>Login</h1>
+    <form id="loginForm">
+        <label>Username: <input type="text" id="username"></label><br>
+        <label>Password: <input type="password" id="password"></label><br>
+        <button type="submit">Login</button>
+    </form>
+    <p id="loginMsg"></p>
+
+    <script src="js/auth.js"></script>
+</body>
+
+</html>

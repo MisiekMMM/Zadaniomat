@@ -11,17 +11,7 @@ public class Uzytkownik
     public int Id { get; set; }
     public string Username { get; set; } = string.Empty;
     public string Password { get; set; } = string.Empty;
-
-    public static Uzytkownik Create(int Id, string Username, string Password)
-    {
-        Uzytkownik uzytkownik = new();
-
-        uzytkownik.Id = Id;
-        uzytkownik.Username = Username;
-        uzytkownik.Password = Password;
-
-        return uzytkownik;
-    }
+    public bool IsAdmin { get; set; }
 }
 
 public class ZnalezionyUzytkownik

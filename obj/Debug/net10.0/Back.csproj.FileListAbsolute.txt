@@ -140,9 +140,6 @@ D:\Projekty\Web\MathDatabase\obj\Debug\net10.0\rjimswa.dswa.cache.json
 D:\Projekty\Web\MathDatabase\obj\Debug\net10.0\rjsmrazor.dswa.cache.json
 D:\Projekty\Web\MathDatabase\obj\Debug\net10.0\rjsmcshtml.dswa.cache.json
 D:\Projekty\Web\MathDatabase\obj\Debug\net10.0\scopedcss\bundle\Back.styles.css
-D:\Projekty\Web\MathDatabase\obj\Debug\net10.0\compressed\i971k17zdj-{0}-uv87y58ulg-uv87y58ulg.gz
-D:\Projekty\Web\MathDatabase\obj\Debug\net10.0\compressed\kgjrnzp70t-{0}-0w58xqyfyo-0w58xqyfyo.gz
-D:\Projekty\Web\MathDatabase\obj\Debug\net10.0\compressed\1v6iw1q23w-{0}-szy97qbqjz-szy97qbqjz.gz
 D:\Projekty\Web\MathDatabase\obj\Debug\net10.0\staticwebassets.build.json
 D:\Projekty\Web\MathDatabase\obj\Debug\net10.0\staticwebassets.build.json.cache
 D:\Projekty\Web\MathDatabase\obj\Debug\net10.0\staticwebassets.development.json
@@ -154,3 +151,11 @@ D:\Projekty\Web\MathDatabase\obj\Debug\net10.0\refint\Back.dll
 D:\Projekty\Web\MathDatabase\obj\Debug\net10.0\Back.pdb
 D:\Projekty\Web\MathDatabase\obj\Debug\net10.0\Back.genruntimeconfig.cache
 D:\Projekty\Web\MathDatabase\obj\Debug\net10.0\ref\Back.dll
+D:\Projekty\Web\MathDatabase\obj\Debug\net10.0\compressed\b2lttv82hu-{0}-uak4sni066-uak4sni066.gz
+D:\Projekty\Web\MathDatabase\obj\Debug\net10.0\compressed\m0qxwot2mt-{0}-ldzd4aii5f-ldzd4aii5f.gz
+D:\Projekty\Web\MathDatabase\obj\Debug\net10.0\compressed\jqv21qo0dj-{0}-2a0jtse0ds-2a0jtse0ds.gz
+D:\Projekty\Web\MathDatabase\obj\Debug\net10.0\compressed\rtc6mq4wnh-{0}-f620a4fvnv-f620a4fvnv.gz
+D:\Projekty\Web\MathDatabase\obj\Debug\net10.0\compressed\nndrton8zf-{0}-4d26vnp1k6-4d26vnp1k6.gz
+D:\Projekty\Web\MathDatabase\obj\Debug\net10.0\compressed\xxqhpicmit-{0}-4qetr6o6tl-4qetr6o6tl.gz
+D:\Projekty\Web\MathDatabase\obj\Debug\net10.0\compressed\8cnbt6j9ig-{0}-udeichfq9c-udeichfq9c.gz
+D:\Projekty\Web\MathDatabase\obj\Debug\net10.0\compressed\i971k17zdj-{0}-vyx7ddfluw-vyx7ddfluw.gz
