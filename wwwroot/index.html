@@ -21,6 +21,7 @@
         <h2>Login</h2>
         <input id="username" placeholder="Username" autocomplete="username"><br><br>
         <input id="password" type="password" placeholder="Password" autocomplete="current-password"><br><br>
+        <p id="invalid">Niepoprawny login lub hasło!</p>
         <button onclick="login()">Login</button>
     </div>
 
@@ -31,8 +32,35 @@
                 <option>WYbI</option>
                 <option>NO! ME!</option>
             </select>
-            <input id="confirm" type="button" value="🔎">
+            <input id="confirm" type="submit" value="🔎">
         </form>
+        <div id="result">
+
+            <div class="zadanie">
+                <form>
+                    <h3>Zadanie 1</h3>
+                    <p>Polecenie Blah Blah Blah</p>
+                    <img>
+
+                    <label>
+                        Pokaż podpowiedź:
+                        <input type="checkbox" class="toggleHint">
+                    </label>
+                    <p class="hint" style="display:none;">
+                        Podpowiedź: Tutaj będzie podpowiedz
+                    </p>
+
+                    <label>
+                        Pokaż rozwiązanie:
+                        <input type="checkbox" class="toggleSolution">
+                    </label>
+                    <p class="solution" style="display:none;">
+                        Rozwiązanie: 2 + 2 = 5
+                    </p>
+                </form>
+            </div>
+
+        </div>
     </div>
 
     <script src="script.js"></script>
