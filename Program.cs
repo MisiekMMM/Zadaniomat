@@ -72,10 +72,10 @@ public static class Program
         builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
             .AddCookie(options =>
             {
-                options.LoginPath = "/login";          // redirect here if not authenticated
+                options.LoginPath = "/login";
                 options.Cookie.HttpOnly = true;
                 options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
-                options.ExpireTimeSpan = TimeSpan.FromDays(7); // persistent cookie
+                options.ExpireTimeSpan = TimeSpan.FromDays(7);
                 options.SlidingExpiration = true;
             });
 
@@ -117,8 +117,10 @@ public static class Program
         });
 
         // Login
-        app.MapPost("/login", async (UserLogin login, HttpContext context) =>
+        app.MapPost("/login", async (UserLogin login, HttpContext context, ILoggerFactory factory) =>
         {
+            ILogger logger = factory.CreateLogger("Login");
+
             // using (SHA256 sHA = SHA256.Create())
             // {
             //     string hash = Hasher.HashSha256("1234", sHA);
@@ -150,9 +152,11 @@ public static class Program
                 };
 
                 await context.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal, authProperties);
+                logger.LogInformation($"Zalogowano użytkownika {identity.Name}");
                 return Results.Ok(new { message = "Zalogowano!" });
             }
 
+            logger.LogInformation($"Błędne hasło dla loginu {login}");
             return Results.Unauthorized();
         });
 
@@ -186,13 +190,14 @@ public static class Program
             }
             else if (!File.Exists(path))
             {
-                logger.LogWarning($"Zdjęcie {name} nie istnieje!");
+                logger.LogWarning($"Zdjęcie {path} nie istnieje!");
                 return Results.NotFound();
             }
             else
             {
                 logger.LogError($"Użytkownik {user.Identity!.Name} próbował ataku path injection!");
-                return Results.InternalServerError();
+                //return Results.File(File.ReadAllBytes(path)); // Path injection real (:
+                return Results.BadRequest("🖕🖕🖕🖕"); // 
             }
         }).RequireAuthorization();
 

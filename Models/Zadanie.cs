@@ -41,7 +41,7 @@ public class Zadanie
 
     public ZadanieOdpowiedz Rozwiaz()
     {
-        return new(WydobadzRozwiazanie(), WydobadzPodpowiedz(), WydobadzPolecenie());
+        return new(WydobadzRozwiazanie(), WydobadzPodpowiedz(), WydobadzPolecenie(), SciezkaZdjecia);
     }
 
     private string WydobadzPodpowiedz()

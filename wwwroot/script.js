@@ -51,7 +51,7 @@ async function onSubmit(e) {
     const outputDiv = document.getElementById("result");
     //outputDiv.innerHTML = ""; // clear previous results
 
-    let data = []; // here you would normally fetch results
+    let data = fetch(`/getMath`)
 
     if (Array.isArray(data)) {
         data.forEach(book => {
@@ -132,4 +132,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
         });
 
+});
+
+
+
+$(document).ready(function() {
+  $('select').selectize({
+    sortField: 'text'
+  });
 });

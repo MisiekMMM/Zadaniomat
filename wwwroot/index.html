@@ -7,6 +7,17 @@
     <link rel="icon" href="icon.ico">
 
     <link rel="stylesheet" href="style.css">
+
+
+    <!-- searchable select -->
+
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/selectize.js/0.12.6/js/standalone/selectize.min.js"
+        integrity="sha256-+C0A5Ilqmu4QcSPxrlGpaZxJ04VjsRjKu+G82kl5UJk=" crossorigin="anonymous"></script>
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/selectize.js/0.12.6/css/selectize.bootstrap3.min.css"
+        integrity="sha256-ze/OEYGcFbPRmvCnrSeKbRTtjG4vGLHXgOqsyLFTRjg=" crossorigin="anonymous" />
+
 </head>
 
 <body>
@@ -27,11 +38,30 @@
 
     <div id="loggedInBox" style="display:none;">
         <form id="searchForm">
-            <input id="search" type="search" placeholder="Szukaj">
-            <select id="sel">
-                <option>WYbI</option>
-                <option>NO! ME!</option>
+            <!-- <input id="search" type="search" placeholder="Szukaj"> -->
+            <select id="sel" class="searchable" placeholder="Wybierz temat...">
+                <option value=""></option>
+                <option value="ulamki">Ułamki zwykłe</option>
+                <option value="dziesetne">Ułamki dziesiętne</option>
+                <option value="dodawanie">Dodawanie</option>
+                <option value="odejmowanie">Odejmowanie</option>
             </select>
+
+            <select id="level" class="searchable" placeholder="Wybierz poziom trudności...">
+                <option value=""></option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+            </select>
+
+            <label>Liczby całkowite:<input id="calkowite" type="checkbox"></label>
+
+            <input id="ilosc" type="number" placeholder="Podaj ilość zadań...">
+
+
+
             <input id="confirm" type="submit" value="🔎">
         </form>
         <div id="result">
@@ -40,7 +70,7 @@
                 <form>
                     <h3>Zadanie 1</h3>
                     <p>Polecenie Blah Blah Blah</p>
-                    <img>
+                    <img src="/image?name=zdziwienie.png">
 
                     <label>
                         Pokaż podpowiedź:
