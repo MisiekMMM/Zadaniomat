@@ -24,6 +24,7 @@ public class Zadanie
     public string Zasady { get; set; } = String.Empty;
     public int IloscLiczb { get; set; }
     public string Wzor { get; set; } = string.Empty;
+    public string SciezkaZdjecia { get; set; } = string.Empty;
 
     [NotMapped]
     private string Rozwiazanie { get; set; } = string.Empty;

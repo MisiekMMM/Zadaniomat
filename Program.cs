@@ -2,6 +2,7 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Math;
 
@@ -65,7 +66,7 @@ public static class Program
 
         var rozwiazanie = testoweZadanie.Rozwiaz();
 
-        var builder = WebApplication.CreateBuilder(args);
+        WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
         // Cookie authentication
         builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -80,7 +81,7 @@ public static class Program
 
         builder.Services.AddAuthorization();
 
-        var app = builder.Build();
+        WebApplication app = builder.Build();
 
         // Serve frontend from wwwroot
         app.UseDefaultFiles();  // serves index.html automatically
@@ -166,6 +167,33 @@ public static class Program
         app.MapGet("/secure", (ClaimsPrincipal user) =>
         {
             return Results.Ok(new { message = $"Hello, {user.Identity?.Name}!" });
+        }).RequireAuthorization();
+
+        // Problem Image endpoint
+
+        app.MapGet("/image", (string name, ILoggerFactory factory, ClaimsPrincipal user) =>
+        {
+            var logger = factory.CreateLogger("ImageEndpoint");
+
+            logger.LogInformation("Image requested: " + name);
+
+            string path = Path.Combine(Environment.CurrentDirectory, "Images", name);
+
+            if (File.Exists(path) && new DirectoryInfo(path).Parent!.Name == "Images")
+            {
+                logger.LogInformation($"Wysyłanie zdjęcia {path}");
+                return Results.File(File.ReadAllBytes(path));
+            }
+            else if (!File.Exists(path))
+            {
+                logger.LogWarning($"Zdjęcie {name} nie istnieje!");
+                return Results.NotFound();
+            }
+            else
+            {
+                logger.LogError($"Użytkownik {user.Identity!.Name} próbował ataku path injection!");
+                return Results.InternalServerError();
+            }
         }).RequireAuthorization();
 
         // ---------------------------------------------------
