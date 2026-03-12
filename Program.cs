@@ -2,7 +2,9 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace Math;
 
@@ -47,6 +49,13 @@ public static class Program
         //     {
         //         Username = "user1",
         //         Password = "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4"
+        //     });
+
+        //     db.Add(new Uzytkownik()
+        //     {
+        //         Username = "admin",
+        //         Password = "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4",
+        //         IsAdmin = true
         //     });
 
         //     db.SaveChanges();
@@ -96,15 +105,24 @@ public static class Program
         //app.MapGet("/", () => Results.Json(new { message = "Welcome!" }));
 
         // Protected math endpoint
-        app.MapGet("/api/getMath", (string temat, string poziom, bool calkowite, int ilosc) =>
+        app.MapGet("/getMath", (string temat, string poziom, bool calkowite, int ilosc, ILoggerFactory factory) =>
         {
+            ILogger logger = factory.CreateLogger("GetMath");
+
+            logger.LogInformation($"t {temat}, p {poziom}, c {calkowite}, i {ilosc}");
+
             List<Zadanie> dobraneZadania = DBManager.WybierzZadania(temat, int.Parse(poziom));
             List<ZadanieOdpowiedz> zadania = new();
+
+            string log = "";
 
             foreach (Zadanie z in dobraneZadania)
             {
                 zadania.Add(z.Rozwiaz());
+                log += $"{z.Id}\n";
             }
+
+            logger.LogInformation($"Zwracanie poniższych zadań: {log}");
 
             return Results.Json(new { z = zadania });
         }).RequireAuthorization();
@@ -153,7 +171,7 @@ public static class Program
 
                 await context.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal, authProperties);
                 logger.LogInformation($"Zalogowano użytkownika {identity.Name}");
-                return Results.Ok(new { message = "Zalogowano!" });
+                return Results.Ok(new { hasAdmin = found.Uzytkownik.IsAdmin, htmlContent = "" });
             }
 
             logger.LogInformation($"Błędne hasło dla loginu {login}");
@@ -167,10 +185,54 @@ public static class Program
             return Results.Ok(new { message = "Logged out!" });
         });
 
-        // Secure test endpoint
-        app.MapGet("/secure", (ClaimsPrincipal user) =>
+        app.MapPost("/signup", async (SignupRequest signup, ILoggerFactory factory) =>
         {
-            return Results.Ok(new { message = $"Hello, {user.Identity?.Name}!" });
+            ILogger logger = factory.CreateLogger("SignUp");
+
+            string username = signup.Username;
+            string password = signup.Password;
+
+            using (var db = new AppDbContext())
+            {
+                // Check if user already exists
+                var existingUser = await db.Uzytkownicy
+                    .FirstOrDefaultAsync(u => u.Username == username);
+
+                if (existingUser != null)
+                {
+                    logger.LogInformation($"Signup failed. User {username} already exists.");
+                    return Results.Conflict("User already exists");
+                }
+
+                string hash = "";
+
+                using (SHA256 sha = SHA256.Create())
+                {
+                    hash = Hasher.HashSha256(password, sha);
+                }
+
+                db.Add(new Uzytkownik()
+                {
+                    Username = username,
+                    Password = hash
+                });
+
+                logger.LogInformation($"Created user {username}");
+
+                await db.SaveChangesAsync();
+            }
+
+            return Results.Ok();
+        });
+
+        // Secure test endpoint
+        // Secure test endpoint
+        app.MapGet("/secure", async (ClaimsPrincipal user) =>
+        {
+            ZnalezionyUzytkownik found = await DBManager.WydobadzHasloZNazwyUzytkownika(user.Identity!.Name!);
+
+
+            return Results.Ok(new { hasAdmin = found.Uzytkownik.IsAdmin, htmlContent = "" });
         }).RequireAuthorization();
 
         // Problem Image endpoint
@@ -214,4 +276,5 @@ public static class Program
     }
 
     record UserLogin(string Username, string Password);
+    record SignupRequest(string Username, string Password);
 }

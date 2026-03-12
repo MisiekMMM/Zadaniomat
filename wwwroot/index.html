@@ -9,7 +9,18 @@
     <link rel="stylesheet" href="style.css">
 
 
-    <!-- searchable select -->
+</head>
+
+<body>
+
+    <div id="topbar">
+        <img src="maths.png" id="logo">
+        <b id="logoName">Zadaniomat</b>
+
+        <button id="dodajBtn">Dodaj</button>
+
+        <button onclick="logout()" id="logout">Logout</button>
+    </div>
 
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/selectize.js/0.12.6/js/standalone/selectize.min.js"
@@ -18,36 +29,27 @@
         href="https://cdnjs.cloudflare.com/ajax/libs/selectize.js/0.12.6/css/selectize.bootstrap3.min.css"
         integrity="sha256-ze/OEYGcFbPRmvCnrSeKbRTtjG4vGLHXgOqsyLFTRjg=" crossorigin="anonymous" />
 
-</head>
-
-<body>
-
-    <div id="topbar">
-        <img src="maths.png" id="logo">
-        <b id="logoName">Zadaniomat</b>
-        <button onclick="logout()" id="logout">Logout</button>
-    </div>
-
     <div id="loginBox">
         <h2>Login</h2>
-        <input id="username" placeholder="Username" autocomplete="username"><br><br>
-        <input id="password" type="password" placeholder="Password" autocomplete="current-password"><br><br>
+        <input id="username" placeholder="Username" autocomplete="username" required><br><br>
+        <input id="password" type="password" placeholder="Password" autocomplete="current-password" required><br><br>
         <p id="invalid">Niepoprawny login lub hasło!</p>
-        <button onclick="login()">Login</button>
+        <button id="loginBtn" onclick="login()">Login</button>
+        <button onclick="SignUp()">Rejestracja</button>
     </div>
 
     <div id="loggedInBox" style="display:none;">
         <form id="searchForm">
             <!-- <input id="search" type="search" placeholder="Szukaj"> -->
-            <select id="sel" class="searchable" placeholder="Wybierz temat...">
+            <select id="sel" class="searchable" placeholder="Wybierz temat..." required>
                 <option value=""></option>
-                <option value="ulamki">Ułamki zwykłe</option>
-                <option value="dziesetne">Ułamki dziesiętne</option>
-                <option value="dodawanie">Dodawanie</option>
-                <option value="odejmowanie">Odejmowanie</option>
+                <option value="Ułamki zwykłe">Ułamki zwykłe</option>
+                <option value="Ułamki dziesiętne">Ułamki dziesiętne</option>
+                <option value="Dodawanie">Dodawanie</option>
+                <option value="Odejmowanie">Odejmowanie</option>
             </select>
 
-            <select id="level" class="searchable" placeholder="Wybierz poziom trudności...">
+            <select id="level" class="searchable" placeholder="Wybierz poziom trudności..." required>
                 <option value=""></option>
                 <option value="1">1</option>
                 <option value="2">2</option>
@@ -58,15 +60,21 @@
 
             <label>Liczby całkowite:<input id="calkowite" type="checkbox"></label>
 
-            <input id="ilosc" type="number" placeholder="Podaj ilość zadań...">
+            <input id="ilosc" type="number" placeholder="Podaj ilość zadań..." min="1" required>
 
 
 
             <input id="confirm" type="submit" value="🔎">
+
         </form>
+
         <div id="result">
 
-            <div class="zadanie">
+            <div id="littleResult">
+                <p>Tutaj pojawią się wyniki wyszukiwania</p>
+            </div>
+
+            <!-- <div class="zadanie">
                 <form>
                     <h3>Zadanie 1</h3>
                     <p>Polecenie Blah Blah Blah</p>
@@ -88,7 +96,20 @@
                         Rozwiązanie: 2 + 2 = 5
                     </p>
                 </form>
-            </div>
+            </div> -->
+
+        </div>
+
+        <div id="admin">
+
+            <form>
+                <input type="text" placeholder="Podaj temat...">
+                <input type="number" placeholder="Podaj poziom trudności..." min="1" max="5">
+                <input type="text" placeholder="Zasady" size="3">
+                <input type="text" placeholder="Polecenie" size="3">
+                <input type="text" placeholder="Podpowiedź" size="3">
+                <input type="text" placeholder="Rozwiązanie" size="3">
+            </form>
 
         </div>
     </div>

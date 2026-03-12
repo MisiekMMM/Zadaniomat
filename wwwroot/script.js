@@ -17,7 +17,38 @@ async function login() {
     if (res.ok) {
         checkLogin();
     } else {
-        document.getElementById("invalid").style.display = "block"
+        let invalid = document.getElementById("invalid")
+        
+        invalid.textContent = "Błędny login lub hasło!"
+        
+        invalid.style.display = "block"
+    }
+}
+
+async function SignUp() {
+    const username = document.getElementById("username").value;
+    const password = document.getElementById("password").value;
+
+    const res = await fetch("/signup", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        credentials: "include",
+        body: JSON.stringify({
+            username,
+            password
+        })
+    });
+
+    if (res.ok) {
+        checkLogin();
+    } else {
+        let invalid = document.getElementById("invalid")
+        
+        invalid.textContent = "Taki użytkownik już istnieje!"
+        
+        invalid.style.display = "block"
     }
 }
 
@@ -35,9 +66,17 @@ async function checkLogin() {
         credentials: "include"
     });
 
+    //alert("d")
+
     if (res.ok) {
-        const data = await res.json();
-        showLoggedIn(data.message);
+        const data = JSON.parse(await res.text());
+        
+        const hasAdmin = data.hasAdmin;
+        let pageContent = data.htmlContent;
+
+        //alert("c")
+
+        showLoggedIn(hasAdmin, pageContent);
     } else {
         showLogin();
     }
@@ -46,29 +85,47 @@ async function checkLogin() {
 async function onSubmit(e) {
     e.preventDefault();
 
-    alert("abcdef");
-
     const outputDiv = document.getElementById("result");
-    //outputDiv.innerHTML = ""; // clear previous results
+    outputDiv.innerHTML = ""; 
+    
+    let temat = document.getElementById("sel").value;
+    let poziom = document.getElementById("level").value;
+    let calkowite = document.getElementById("calkowite").checked;
+    let ilosc = document.getElementById("ilosc").value;
 
-    let data = fetch(`/getMath`)
+    console.log(`t ${temat}, p ${poziom}, c ${calkowite}, i ${ilosc}`);
 
-    if (Array.isArray(data)) {
-        data.forEach(book => {
+    let respose = await fetch(`/getMath?temat=${temat}&poziom=${poziom}&calkowite=${calkowite}&ilosc=${ilosc}`)
+
+    let data = await respose.json();
+
+    console.log(data.z);
+
+    let numerZadania = 1
+
+    if (Array.isArray(data.z)) {
+        data.z.forEach(zadanie => {
+            const polecenie = zadanie.polecenie;
+            const podpowiedz = zadanie.podpowiedz;
+            const rozwiazanie = zadanie.rozwiazanie;
+            const sciezkaZdjecia = zadanie.sciezkaZdjecia;
+
             const zadanieDiv = document.createElement("div");
             zadanieDiv.className = "zadanie";
 
             zadanieDiv.innerHTML = `
                 <form>
-                    <h3>Zadanie</h3>
-                    <p>Tutaj będzie zadanie</p>
+                    <h3>Zadanie ${numerZadania}</h3>
+                    <p>${polecenie}</p>
+                    
+                    ${sciezkaZdjecia != "" ? `<img src="/image?name=${sciezkaZdjecia}">` : ""}
 
                     <label>
                         Pokaż podpowiedź:
                         <input type="checkbox" class="toggleHint">
                     </label>
                     <p class="hint" style="display:none;">
-                        Podpowiedź: Tutaj będzie podpowiedz
+                        Podpowiedź: ${podpowiedz}
                     </p>
 
                     <label>
@@ -76,44 +133,72 @@ async function onSubmit(e) {
                         <input type="checkbox" class="toggleSolution">
                     </label>
                     <p class="solution" style="display:none;">
-                        Rozwiązanie
+                        Rozwiązanie: ${rozwiazanie}
                     </p>
                 </form>
             `;
 
             outputDiv.appendChild(zadanieDiv);
 
-            zadanieDiv.addEventListener("click", () => {
-                togglePopup(true, book.Id, book.Client, book.autor, book.tytul);
-            });
+            numerZadania += 1;
         });
     }
 }
 
-function showLoggedIn(message) {
+function showLoggedIn(hasAdmin, pageContent) {
+
+    //alert("b");
+
     document.getElementById("loginBox").style.display = "none";
     document.getElementById("loggedInBox").style.display = "block";
     document.getElementById("logout").style.display = "block";
+
+    const adminDiv = document.getElementById("admin");
+
+    adminDiv.style.display = "none";
+
+    const dodajButton = document.getElementById("dodajBtn");
+    
+    console.log(`hasAdmin: ${hasAdmin}`);
+    console.log(`hasAdmin === true: ${hasAdmin === true}`);
+
+    if (hasAdmin === true) {
+        dodajButton.style.display = "block";
+        
+        //alert("a")
+
+        dodajButton.onclick =  () => {
+
+            adminDiv.style.display = adminDiv.style.display === "block" ? "none" : "block";
+
+            //adminDiv.innerHTML = pageContent;
+        };
+    }
+    else {
+        dodajButton.style.display = "none";
+    }
 }
 
 function showLogin() {
+
+    document.getElementById("admin").style.display = "block";
     document.getElementById("logout").style.display = "none";
     document.getElementById("loginBox").style.display = "block";
     document.getElementById("loggedInBox").style.display = "none";
     document.getElementById("invalid").style.display = "none"
+    document.getElementById("dodajBtn").style.display = "none";   
 }
 
 document.addEventListener("DOMContentLoaded", () => {
 
-    // check login status
+    showLogin();
+
     checkLogin();
 
-    // form submit (works with ENTER and button)
     document
         .getElementById("searchForm")
         .addEventListener("submit", onSubmit);
 
-    // hint / solution toggles (event delegation)
     document
         .getElementById("result")
         .addEventListener("change", function (e) {

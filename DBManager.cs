@@ -12,7 +12,7 @@ public static class DBManager
         using (var db = new AppDbContext())
         {
             var uzytkownik = await db.Uzytkownicy.Where(user => user.Username == nazwaUzytkownika)
-            .Select(user => new Uzytkownik() { Id = user.Id, Username = user.Username, Password = user.Password })
+            .Select(user => new Uzytkownik() { Id = user.Id, Username = user.Username, Password = user.Password, IsAdmin = user.IsAdmin })
             .FirstOrDefaultAsync();
 
             bool czyZnaleziono = uzytkownik != null;
