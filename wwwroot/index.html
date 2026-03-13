@@ -102,13 +102,27 @@
 
         <div id="admin">
 
-            <form>
-                <input type="text" placeholder="Podaj temat...">
-                <input type="number" placeholder="Podaj poziom trudności..." min="1" max="5">
-                <input type="text" placeholder="Zasady" size="3">
-                <input type="text" placeholder="Polecenie" size="3">
-                <input type="text" placeholder="Podpowiedź" size="3">
-                <input type="text" placeholder="Rozwiązanie" size="3">
+            <form id="createForm">
+                <h3>Dodaj zadanie</h3>
+
+                <input id="tematAdmin" type="text" placeholder="Temat..." required><br><br>
+
+                <input id="poziomAdmin" type="number" min="1" max="5" placeholder="Poziom trudności..."
+                    required><br><br>
+
+                <input id="iloscImionAdmin" type="number" min="0" placeholder="Ilość imion..." required><br><br>
+
+                <input id="patternAdmin" type="text" placeholder="Pattern..." required><br><br>
+
+                <input id="wzorAdmin" type="text" placeholder="Wzór..." required><br><br>
+
+                <input id="podpowiedzAdmin" type="text" placeholder="Podpowiedź..." required><br><br>
+
+                <input id="zasadyAdmin" type="text" placeholder="Zasady..." required><br><br>
+
+                <button type="submit">Dodaj zadanie</button>
+
+                <p id="createStatus"></p>
             </form>
 
         </div>

@@ -258,22 +258,60 @@ h2 {
     color: rgb(48, 48, 48);
 }
 
-#admin{
-    width: 80vw;
-    height: 30vh;
+#admin {
+    padding: 25px;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+    z-index: 50;
+}
 
-    background-color: white;
+#admin form {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    align-items: center;
+}
 
-    position: absolute;
+#admin h3 {
+    grid-column: 1 / -1;
+    margin-top: 0;
+    text-align: center;
+}
 
-    display: none;
+#admin input {
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid lightgray;
+    font-size: 14px;
+    width: 100%;
+    box-sizing: border-box;
+}
 
-    margin: 0;
+#admin input:focus {
+    outline: none;
+    border-color: rgb(0,142,243);
+    box-shadow: 0 0 4px rgba(0,142,243,0.4);
+}
 
-    top: 22vh;
-    left: calc(50% - 40vw);
+#admin button {
+    grid-column: 1 / -1;
+    justify-self: center;
 
-    border-radius: 20px;
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: none;
+    background-color: rgb(0,142,243);
+    color: white;
+    font-size: 15px;
+    cursor: pointer;
+}
 
-    border: 2px, solid lightgrey;
+#admin button:hover {
+    background-color: rgb(0,102,203);
+}
+
+#createStatus {
+    grid-column: 1 / -1;
+    text-align: center;
+    font-weight: bold;
+    margin-top: 5px;
 }

@@ -22,6 +22,7 @@ async function login() {
         invalid.textContent = "Błędny login lub hasło!"
         
         invalid.style.display = "block"
+        invalid.style.color = "red"
     }
 }
 
@@ -42,13 +43,19 @@ async function SignUp() {
     });
 
     if (res.ok) {
-        checkLogin();
+        let invalid = document.getElementById("invalid")
+        
+        invalid.textContent = "Utworzono konto! Możesz się teraz zalogować."
+        
+        invalid.style.display = "block"
+        invalid.style.color = "green"
     } else {
         let invalid = document.getElementById("invalid")
         
         invalid.textContent = "Taki użytkownik już istnieje!"
         
         invalid.style.display = "block"
+        invalid.style.color = "red"
     }
 }
 
@@ -189,11 +196,41 @@ function showLogin() {
     document.getElementById("dodajBtn").style.display = "none";   
 }
 
+async function createZadanie(e) {
+
+    e.preventDefault();
+
+    const temat = document.getElementById("tematAdmin").value;
+    const poziom = document.getElementById("poziomAdmin").value;
+    const iloscImion = document.getElementById("iloscImionAdmin").value;
+    const pattern = document.getElementById("patternAdmin").value;
+    const podpowiedz = document.getElementById("podpowiedzAdmin").value;
+    const zasady = document.getElementById("zasadyAdmin").value;
+    const wzor = document.getElementById("wzorAdmin").value;
+
+    const res = await fetch(`/create?temat=${temat}&poziom=${poziom}&iloscImion=${iloscImion}&pattern=${pattern}&podpowiedz=${podpowiedz}&zasady=${zasady}&wzor=${wzor}`, {
+        method: "POST",
+        credentials: "include"
+    });
+
+    const status = document.getElementById("createStatus");
+
+    if (res.ok) {
+        status.textContent = "Zadanie dodane!";
+        status.style.color = "green";
+    } else {
+        status.textContent = "Błąd podczas dodawania.";
+        status.style.color = "red";
+    }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
 
     showLogin();
 
     checkLogin();
+
+    document.getElementById("createForm").addEventListener("submit", createZadanie);
 
     document
         .getElementById("searchForm")

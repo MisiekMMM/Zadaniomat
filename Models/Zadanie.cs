@@ -225,11 +225,15 @@ public class Zadanie
 
         foreach (string zasada in ZasadyLista)
         {
+            Regex rowna = new(@"\[liczba\d+\]=(-?\d+(?:\.\d+)?|\[.*?\])");
+
             Regex mniejsza = new(@"\[liczba\d+\]<\[liczba\d+\]min\d+");
             Regex wieksza = new(@"\[liczba\d+\]>\[liczba\d+\]max\d+");
 
             Regex calkowitaLosowa = new(@"^\[.*?\]=CL;(-?\d+|\[.*?\]);(-?\d+|\[.*?\])$");
             Regex losowa = new(@"^\[.*?\]=?L;(-?\d+(?:\.\d+)?|\[.*?\]);(-?\d+(?:\.\d+)?|\[.*?\])$");
+
+            Regex podzielnaPrzez = new(@"^\[.*?\]%(-?\d+(?:\.\d+)?|\[.*?\])%max(-?\d+(?:\.\d+)?|\[.*?\])");
 
             Random rng = new();
 
@@ -326,6 +330,66 @@ public class Zadanie
                 }
 
                 Zmienne[liczba] = NextDouble(rng, min, max);
+            }
+            else if (podzielnaPrzez.IsMatch(zasada))
+            {
+                // [liczba2]%([liczba] or 123)%max22
+                List<string> reguly = zasada.Split("%").ToList();
+
+                string liczba = reguly[0];
+                string dzielnikString = reguly[1];
+                string maxString = reguly[2].Split("max")[1];
+
+                double max = 0;
+                double dzielnik = 0;
+
+                // max value
+                if (liczbaRegex.IsMatch(maxString))
+                {
+                    max = Zmienne[maxString];
+                }
+                else
+                {
+                    max = double.Parse(maxString);
+                }
+
+
+                if (liczbaRegex.IsMatch(dzielnikString))
+                {
+                    dzielnik = Zmienne[dzielnikString];
+                }
+                else
+                {
+                    dzielnik = double.Parse(dzielnikString);
+                }
+
+                Random rand = new Random();
+
+                int maxMultiple = (int)(max / dzielnik);
+                int randomMultiplier = rand.Next(1, maxMultiple + 1);
+
+                double wynik = randomMultiplier * dzielnik;
+
+                Zmienne[liczba] = wynik;
+            }
+            else if (rowna.IsMatch(zasada))
+            {
+                List<string> regulamin = zasada.Split("=").ToList();
+
+                string liczba = regulamin[0];
+
+                double wartosc = 0;
+
+                if (liczbaRegex.IsMatch(regulamin[1]))
+                {
+                    wartosc = Zmienne[liczba];
+                }
+                else
+                {
+                    wartosc = double.Parse(regulamin[1]);
+                }
+
+                Zmienne[liczba] = wartosc;
             }
         }
     }
