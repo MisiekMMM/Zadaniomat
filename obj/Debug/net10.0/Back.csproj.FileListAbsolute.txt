@@ -159,5 +159,8 @@ D:\Projekty\Web\MathDatabase\obj\Debug\net10.0\compressed\nndrton8zf-{0}-4d26vnp
 D:\Projekty\Web\MathDatabase\obj\Debug\net10.0\compressed\xxqhpicmit-{0}-4qetr6o6tl-4qetr6o6tl.gz
 D:\Projekty\Web\MathDatabase\obj\Debug\net10.0\compressed\8cnbt6j9ig-{0}-udeichfq9c-udeichfq9c.gz
 D:\Projekty\Web\MathDatabase\obj\Debug\net10.0\compressed\25x8y0k8oz-{0}-us866ct6dp-us866ct6dp.gz
-D:\Projekty\Web\MathDatabase\obj\Debug\net10.0\compressed\i971k17zdj-{0}-xe3e5or5sn-xe3e5or5sn.gz
-D:\Projekty\Web\MathDatabase\obj\Debug\net10.0\compressed\1v6iw1q23w-{0}-3m9jt7vo9e-3m9jt7vo9e.gz
+D:\Projekty\Web\MathDatabase\bin\Debug\net10.0\package-lock.json
+D:\Projekty\Web\MathDatabase\bin\Debug\net10.0\package.json
+D:\Projekty\Web\MathDatabase\obj\Debug\net10.0\compressed\q5alpkhb9j-{0}-je4uxwggdl-je4uxwggdl.gz
+D:\Projekty\Web\MathDatabase\obj\Debug\net10.0\compressed\1v6iw1q23w-{0}-b2lkg4lw4h-b2lkg4lw4h.gz
+D:\Projekty\Web\MathDatabase\obj\Debug\net10.0\compressed\i971k17zdj-{0}-hydsrl5a21-hydsrl5a21.gz

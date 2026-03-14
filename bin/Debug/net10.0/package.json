@@ -1,0 +1,6 @@
+{
+  "devDependencies": {
+    "@types/jquery": "^4.0.0",
+    "@types/selectize": "^0.12.39"
+  }
+}

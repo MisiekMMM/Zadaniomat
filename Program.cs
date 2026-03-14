@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using System.Security.Cryptography;
+using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
@@ -19,47 +20,47 @@ public static class Program
         }
         ;
 
-        using (var db = new AppDbContext())
-        {
-            db.Add(new Zadanie()
-            {
-                Temat = "Ułamki zwykłe",
-                IloscImion = 2,
-                Pattern = "[imie0] ma [liczba0] jabłka i podzielił je na [liczba1] ile jabłek ma [imie0]",
-                Podpowiedz = "Podziel [liczba0] przez [liczba1]",
-                Zasady = "[liczba1]=CL;-10;100|[liczba0]>[liczba1]max300",
-                IloscLiczb = 2,
-                Wzor = "[imie0] ma {[liczba0]/[liczba1]} jabłek",
-                PoziomTrudnosci = 1
-            });
+        // using (var db = new AppDbContext())
+        // {
+        //     db.Add(new Zadanie()
+        //     {
+        //         Temat = "Ułamki zwykłe",
+        //         IloscImion = 2,
+        //         Pattern = "[imie0] ma [liczba0] jabłka i podzielił je na [liczba1] ile jabłek ma [imie0]",
+        //         Podpowiedz = "Podziel [liczba0] przez [liczba1]",
+        //         Zasady = "[liczba1]=CL;-10;100|[liczba0]>[liczba1]max300",
+        //         IloscLiczb = 2,
+        //         Wzor = "[imie0] ma {[liczba0]/[liczba1]} jabłek",
+        //         PoziomTrudnosci = 1
+        //     });
 
-            db.Add(new Imie()
-            {
-                Value = "Michał",
-                Plec = 'M'
-            });
+        //     db.Add(new Imie()
+        //     {
+        //         Value = "Michał",
+        //         Plec = 'M'
+        //     });
 
-            db.Add(new Imie()
-            {
-                Value = "Maciejka",
-                Plec = 'K'
-            });
+        //     db.Add(new Imie()
+        //     {
+        //         Value = "Maciejka",
+        //         Plec = 'K'
+        //     });
 
-            db.Add(new Uzytkownik()
-            {
-                Username = "user1",
-                Password = "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4"
-            });
+        //     db.Add(new Uzytkownik()
+        //     {
+        //         Username = "user1",
+        //         Password = "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4"
+        //     });
 
-            db.Add(new Uzytkownik()
-            {
-                Username = "admin",
-                Password = "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4",
-                IsAdmin = true
-            });
+        //     db.Add(new Uzytkownik()
+        //     {
+        //         Username = "admin",
+        //         Password = "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4",
+        //         IsAdmin = true
+        //     });
 
-            db.SaveChanges();
-        }
+        //     db.SaveChanges();
+        // }
 
         Zadanie testoweZadanie = new Zadanie()
         {
@@ -263,36 +264,58 @@ public static class Program
             }
         }).RequireAuthorization();
 
-        app.MapPost("/create", async (string temat, string poziom, int iloscImion, string pattern, string podpowiedz, string zasady, string wzor, ClaimsPrincipal user, ILoggerFactory factory) =>
+        app.MapPost("/create", async (
+            string temat,
+            string poziom,
+            int iloscImion,
+            string pattern,
+            string podpowiedz,
+            string zasady,
+            string wzor,
+            ClaimsPrincipal user,
+            ILoggerFactory factory) =>
         {
             ILogger logger = factory.CreateLogger("Create");
 
             ZnalezionyUzytkownik found = await DBManager.WydobadzHasloZNazwyUzytkownika(user.Identity!.Name!);
 
-            if (found.Uzytkownik.IsAdmin)
-            {
-                using (var db = new AppDbContext())
-                {
-                    db.Add(new Zadanie()
-                    {
-                        Temat = temat,
-                        PoziomTrudnosci = int.Parse(poziom),
-                        IloscImion = iloscImion,
-                        Pattern = pattern,
-                        Podpowiedz = podpowiedz,
-                        Zasady = zasady,
-                        Wzor = wzor
-                    });
-
-                    logger.LogInformation($"Created some sort of zadanie");
-
-                    db.SaveChanges();
-                }
-                return Results.Ok();
-            }
-            else
-            {
+            if (!found.Uzytkownik.IsAdmin)
                 return Results.BadRequest("No permission!");
+
+            using (var db = new AppDbContext())
+            {
+                var zadanie = new Zadanie()
+                {
+                    Temat = temat,
+                    PoziomTrudnosci = int.Parse(poziom),
+                    IloscImion = iloscImion,
+                    Pattern = pattern,
+                    Podpowiedz = podpowiedz,
+                    Zasady = zasady,
+                    Wzor = wzor
+                };
+
+                db.Add(zadanie);
+                db.SaveChanges();
+            }
+
+            logger.LogInformation("Created a zadanie");
+            return Results.Ok();
+        }).RequireAuthorization();
+
+        app.MapGet("/getTopics", async () =>
+        {
+            using (var db = new AppDbContext())
+            {
+                var topics = await db.Zadania
+            .Select(z => z.Temat)
+            .Distinct()
+            .ToListAsync();
+
+                return Results.Json(new
+                {
+                    t = topics
+                });
             }
         }).RequireAuthorization();
 
