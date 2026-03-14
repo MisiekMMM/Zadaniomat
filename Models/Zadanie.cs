@@ -22,7 +22,7 @@ public class Zadanie
     public string Pattern { get; set; } = String.Empty;
     public string Podpowiedz { get; set; } = String.Empty;
     public string Zasady { get; set; } = String.Empty;
-    public int IloscLiczb { get; set; }
+    public bool Calkowite { get; set; }
     public string Wzor { get; set; } = string.Empty;
     public string SciezkaZdjecia { get; set; } = string.Empty;
 
@@ -41,7 +41,7 @@ public class Zadanie
 
     public ZadanieOdpowiedz Rozwiaz()
     {
-        return new(WydobadzRozwiazanie(), WydobadzPodpowiedz(), WydobadzPolecenie(), SciezkaZdjecia);
+        return new(WydobadzRozwiazanie(), WydobadzPodpowiedz(), WydobadzPolecenie(), SciezkaZdjecia, PoziomTrudnosci);
     }
 
     private string WydobadzPodpowiedz()
@@ -147,7 +147,7 @@ public class Zadanie
 
             Rozwiazanie = Wzor;
 
-            Regex dzialanieRegex = new(@"\{.*?\}");
+            Regex dzialanieRegex = new(@"\{[^{}]*\}");
 
             foreach (Match matchDzialanie in dzialanieRegex.Matches(Rozwiazanie))
             {
@@ -184,7 +184,7 @@ public class Zadanie
 
                 var result = exp.Evaluate();
 
-                Rozwiazanie = Rozwiazanie.Replace(matchDzialanie.Value, result!.ToString());
+                Rozwiazanie = Rozwiazanie.Replace(matchDzialanie.Value.Replace("}", "").Replace("{", ""), result!.ToString()).Replace("{", "").Replace("}", "");
             }
 
             // Zamiana imion w rozwiązaniu

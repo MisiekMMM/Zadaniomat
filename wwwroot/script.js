@@ -187,9 +187,10 @@ function onSubmit(e) {
                             var podpowiedz = zadanie.podpowiedz;
                             var rozwiazanie = zadanie.rozwiazanie;
                             var sciezkaZdjecia = zadanie.sciezkaZdjecia;
+                            var poziom = zadanie.poziomTrudnosci;
                             var zadanieDiv = document.createElement("div");
                             zadanieDiv.className = "zadanie";
-                            zadanieDiv.innerHTML = "\n                <form>\n                    <h3>Zadanie ".concat(numerZadania, "</h3>\n                    <p>").concat(polecenie, "</p>\n                    \n                    ").concat(sciezkaZdjecia != "" ? "<img src=\"/image?name=".concat(sciezkaZdjecia, "\">") : "", "\n\n                    <label>\n                        Poka\u017C podpowied\u017A:\n                        <input type=\"checkbox\" class=\"toggleHint\">\n                    </label>\n                    <p class=\"hint\" style=\"display:none;\">\n                        Podpowied\u017A: ").concat(podpowiedz, "\n                    </p>\n\n                    <label>\n                        Poka\u017C rozwi\u0105zanie:\n                        <input type=\"checkbox\" class=\"toggleSolution\">\n                    </label>\n                    <p class=\"solution\" style=\"display:none;\">\n                        Rozwi\u0105zanie: ").concat(rozwiazanie, "\n                    </p>\n                </form>\n            ");
+                            zadanieDiv.innerHTML = "\n                <form>\n                    <h3>Zadanie ".concat(numerZadania, " \t\t\t Poziom trudno\u015Bci: ").concat(poziom, "</h3>\n                    <p>").concat(polecenie, "</p>\n                    \n                    ").concat(sciezkaZdjecia != "" ? "<img src=\"/image?name=".concat(sciezkaZdjecia, "\">") : "", "\n\n                    <label>\n                        Poka\u017C podpowied\u017A:\n                        <input type=\"checkbox\" class=\"toggleHint\">\n                    </label>\n                    <p class=\"hint\" style=\"display:none;\">\n                        Podpowied\u017A: ").concat(podpowiedz, "\n                    </p>\n\n                    <label>\n                        Poka\u017C rozwi\u0105zanie:\n                        <input type=\"checkbox\" class=\"toggleSolution\">\n                    </label>\n                    <p class=\"solution\" style=\"display:none;\">\n                        Rozwi\u0105zanie: ").concat(rozwiazanie, "\n                    </p>\n                </form>\n            ");
                             outputDiv.appendChild(zadanieDiv);
                             numerZadania += 1;
                         });
@@ -201,7 +202,7 @@ function onSubmit(e) {
 }
 function showLoggedIn(hasAdmin, pageContent) {
     return __awaiter(this, void 0, void 0, function () {
-        var data, tematy, selectize, adminDiv, dodajButton;
+        var data, selectize, adminDiv, dodajButton;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0: return [4 /*yield*/, fetch("/getTopics")];
@@ -212,7 +213,6 @@ function showLoggedIn(hasAdmin, pageContent) {
                     document.getElementById("loginBox").style.display = "none";
                     document.getElementById("loggedInBox").style.display = "block";
                     document.getElementById("logout").style.display = "block";
-                    tematy = document.getElementById("sel");
                     selectize = $('#sel')[0].selectize;
                     selectize.clearOptions();
                     data.t.forEach(function (temat) {

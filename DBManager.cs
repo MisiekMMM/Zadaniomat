@@ -25,10 +25,21 @@ public static class DBManager
     {
         using var db = new AppDbContext();
 
+        List<Zadanie> filtered = new();
+
         // Filter Zadania by temat and level
-        var filtered = db.Zadania
+        if (level == -1)
+        {
+            filtered = db.Zadania
+                                     .Where(z => z.Temat == temat)
+                                     .ToList();
+        }
+        else
+        {
+            filtered = db.Zadania
                          .Where(z => z.Temat == temat && z.PoziomTrudnosci == level)
                          .ToList();
+        }
 
         if (filtered.Count == 0 || ilosc <= 0)
             return new List<Zadanie>();

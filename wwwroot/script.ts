@@ -101,7 +101,8 @@ interface Zadanie {
   polecenie: string;
   podpowiedz: string;
   rozwiazanie: string;
-  sciezkaZdjecia: string;
+    sciezkaZdjecia: string;
+    poziomTrudnosci: number;
 }
 
 async function onSubmit(e: SubmitEvent) {
@@ -136,13 +137,14 @@ async function onSubmit(e: SubmitEvent) {
             const podpowiedz = zadanie.podpowiedz;
             const rozwiazanie = zadanie.rozwiazanie;
             const sciezkaZdjecia = zadanie.sciezkaZdjecia;
+            const poziom = zadanie.poziomTrudnosci;
 
             const zadanieDiv = document.createElement("div");
             zadanieDiv.className = "zadanie";
 
             zadanieDiv.innerHTML = `
                 <form>
-                    <h3>Zadanie ${numerZadania}</h3>
+                    <h3>Zadanie ${numerZadania} \t\t\t Poziom trudności: ${poziom}</h3>
                     <p>${polecenie}</p>
                     
                     ${sciezkaZdjecia != "" ? `<img src="/image?name=${sciezkaZdjecia}">` : ""}
@@ -183,7 +185,7 @@ async function showLoggedIn(hasAdmin: boolean, pageContent: string) {
     (document.getElementById("loggedInBox") as HTMLElement).style.display = "block";
     (document.getElementById("logout") as HTMLElement).style.display = "block";
 
-    const tematy = document.getElementById("sel")!;
+    //const tematy = document.getElementById("sel")!;
 
     const selectize = ($('#sel')[0] as any).selectize;
 
@@ -299,9 +301,9 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 
-
 $(document).ready(function() {
   $('select').selectize({
     sortField: 'text'
   });
 });
+

@@ -67,9 +67,9 @@ public static class Program
             Temat = "Ułamki zwykłe",
             IloscImion = 0,
             Pattern = "a) Ulamek([liczba1],[liczba2]) + Ulamek([liczba3],[liczba4])",
-            Podpowiedz = "Podziel [liczba0] przez [liczba1]",
+            Podpowiedz = "Podziel [liczba1] przez [liczba2]",
             Zasady = "[liczba1]=CL;1;5|[liczba2]>[liczba1]max10|[liczba3]=CL;1;5|[liczba4]>[liczba3]max10",
-            IloscLiczb = 2,
+            Calkowite = true,
             Wzor = "{Ulamek([liczba1],[liczba2]) + Ulamek([liczba3],[liczba4])}",
             PoziomTrudnosci = 1
         };
@@ -112,14 +112,29 @@ public static class Program
 
             logger.LogInformation($"t {temat}, p {poziom}, c {calkowite}, i {ilosc}");
 
-            List<Zadanie> dobraneZadania = DBManager.WybierzZadania(temat, int.Parse(poziom));
+            int level = 0;
+
+            if (poziom == "losowy")
+            {
+                level = -1;
+            }
+            else
+            {
+                level = int.Parse(poziom);
+            }
+
+            List<Zadanie> dobraneZadania = DBManager.WybierzZadania(temat, level, ilosc);
             List<ZadanieOdpowiedz> zadania = new();
 
             string log = "";
 
             foreach (Zadanie z in dobraneZadania)
             {
-                zadania.Add(z.Rozwiaz());
+                var odpowiedz = z.Rozwiaz();
+
+                odpowiedz.ZamienUlamki();
+
+                zadania.Add(odpowiedz);
                 log += $"{z.Id}\n";
             }
 

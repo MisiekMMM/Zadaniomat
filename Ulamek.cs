@@ -34,7 +34,7 @@ public class Ulamek
     public static Ulamek operator /(Ulamek a, Ulamek b)
         => new Ulamek(a.Licznik * b.Mianownik, a.Mianownik * b.Licznik);
 
-    public override string ToString() => $"{Licznik}/{Mianownik}";
+    public override string ToString() => $"#u{Licznik}/{Mianownik}u#";
 
     private static int NWD(int a, int b) => b == 0 ? a : NWD(b, a % b);
 }
