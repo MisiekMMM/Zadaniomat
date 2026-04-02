@@ -222,7 +222,7 @@ h2 {
 
 .zadanie p{
     text-align: left;
-
+    transition: 0.5s;
 }
 
 .zadanie label{

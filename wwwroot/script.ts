@@ -144,7 +144,7 @@ async function onSubmit(e: SubmitEvent) {
 
             zadanieDiv.innerHTML = `
                 <form>
-                    <h3>Zadanie ${numerZadania} \t\t\t Poziom trudności: ${poziom}</h3>
+                    <h3>Zadanie ${numerZadania} - Poziom trudności: ${poziom}</h3>
                     <p>${polecenie}</p>
                     
                     ${sciezkaZdjecia != "" ? `<img src="/image?name=${sciezkaZdjecia}">` : ""}

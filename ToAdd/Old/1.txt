@@ -1,0 +1,8 @@
+Dodawanie
+5
+0
+[liczba0] + [liczba1]
+dodaj
+[liczba0]=3|[liczba1]=4
+true
+{[liczba0]+[liczba1]}

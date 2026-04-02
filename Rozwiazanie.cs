@@ -20,7 +20,12 @@ public class ZadanieOdpowiedz
         PoziomTrudnosci = poziom;
     }
 
-    public void ZamienUlamki()
+    public void ZamienNaHtml()
+    {
+        ZamienUlamki();
+    }
+
+    private void ZamienUlamki()
     {
         Regex ulamekRegex = new(@"#u\d+/\d+u#");
 

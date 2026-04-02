@@ -62,6 +62,21 @@ public static class Program
         //     db.SaveChanges();
         // }
 
+        using (var db = new AppDbContext())
+        {
+            if (db.Uzytkownicy.Where(z => z.Username == "admin").ToList().Count == 0)
+            {
+                db.Add(new Uzytkownik()
+                {
+                    Username = "admin",
+                    Password = "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4",
+                    IsAdmin = true
+                });
+
+                db.SaveChanges();
+            }
+        }
+
         Zadanie testoweZadanie = new Zadanie()
         {
             Temat = "Ułamki zwykłe",
@@ -73,6 +88,38 @@ public static class Program
             Wzor = "{Ulamek([liczba1],[liczba2]) + Ulamek([liczba3],[liczba4])}",
             PoziomTrudnosci = 1
         };
+
+        // Zadanie calkowiteTrue = new Zadanie()
+        // {
+        //     Temat = "test",
+        //     IloscImion = 0,
+        //     Pattern = "a",
+        //     Podpowiedz = "Calkowite true",
+        //     Zasady = "abcdefg",
+        //     Calkowite = true,
+        //     Wzor = "Calkowite true",
+        //     PoziomTrudnosci = 1
+        // };
+
+        // Zadanie calkowiteFalse = new Zadanie()
+        // {
+        //     Temat = "test",
+        //     IloscImion = 0,
+        //     Pattern = "b",
+        //     Podpowiedz = "Calkowite False",
+        //     Zasady = "abcdefg",
+        //     Calkowite = false,
+        //     Wzor = "Calkowite False",
+        //     PoziomTrudnosci = 1
+        // };
+
+        // using (var db = new AppDbContext())
+        // {
+        //     db.Add(calkowiteFalse);
+        //     db.Add(calkowiteTrue);
+
+        //     db.SaveChanges();
+        // }
 
         var rozwiazanie = testoweZadanie.Rozwiaz();
 
@@ -123,7 +170,7 @@ public static class Program
                 level = int.Parse(poziom);
             }
 
-            List<Zadanie> dobraneZadania = DBManager.WybierzZadania(temat, level, ilosc);
+            List<Zadanie> dobraneZadania = DBManager.WybierzZadania(temat, level, ilosc, calkowite);
             List<ZadanieOdpowiedz> zadania = new();
 
             string log = "";
@@ -132,7 +179,7 @@ public static class Program
             {
                 var odpowiedz = z.Rozwiaz();
 
-                odpowiedz.ZamienUlamki();
+                odpowiedz.ZamienNaHtml();
 
                 zadania.Add(odpowiedz);
                 log += $"{z.Id}\n";
@@ -316,6 +363,55 @@ public static class Program
 
             logger.LogInformation("Created a zadanie");
             return Results.Ok();
+        }).RequireAuthorization();
+
+        app.MapGet("/setZadania", async (ClaimsPrincipal user, ILoggerFactory factory) =>
+        {
+            var logger = factory.CreateLogger("SetTopics");
+
+            logger.LogInformation($"Użytkownik {user.Identity!.Name} próbuje wczytać zadania z plików.");
+
+            ZnalezionyUzytkownik found = await DBManager.WydobadzHasloZNazwyUzytkownika(user.Identity!.Name!);
+
+            if (!found.Uzytkownik.IsAdmin)
+            {
+                logger.LogWarning($"Użytkownik {user.Identity!.Name!} nie ma odpowiednich uprawnień!");
+
+                return Results.BadRequest("Nie posiadasz uprawnień!");
+            }
+
+            //Zadania z plików
+
+            foreach (string file in Directory.GetFiles("ToAdd/"))
+            {
+                using (var db = new AppDbContext())
+                {
+                    string[] lines = File.ReadAllText(file).Split("(end)");
+
+                    Zadanie zadanie = new()
+                    {
+                        Temat = lines[0].ReplaceLineEndings().Trim(),
+                        PoziomTrudnosci = int.Parse(lines[1].ReplaceLineEndings().Trim()),
+                        IloscImion = int.Parse(lines[2].ReplaceLineEndings().Trim()),
+                        Pattern = lines[3].ReplaceLineEndings().Trim(),
+                        Podpowiedz = lines[4].ReplaceLineEndings().Trim(),
+                        Zasady = lines[5].ReplaceLineEndings().Trim(),
+                        Calkowite = bool.Parse(lines[6].ReplaceLineEndings().Trim()),
+                        Wzor = lines[7],
+                    };
+
+                    if (lines.Length == 9)
+                    {
+                        zadanie.SciezkaZdjecia = lines[8].ReplaceLineEndings().Trim();
+                    }
+
+                    db.Add(zadanie);
+
+                    db.SaveChanges();
+                }
+            }
+
+            return Results.Ok("Wczytano z plików");
         }).RequireAuthorization();
 
         app.MapGet("/getTopics", async () =>

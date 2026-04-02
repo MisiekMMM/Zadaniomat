@@ -1,0 +1,14 @@
+Rachunki pamięciowe - mnożenie i dzielenie
+(end)1
+(end)0
+(end)Pomnóż w pamięci:
+a) [liczba1] * [liczba2]
+b) [liczba3] * [liczba4]
+c) [liczba5] * [liczba6]
+(end)Przypomnij sobię tabliczkę mnożenia
+(end)[liczba1]=CL;1;10|[liczba2]=CL;1;10|[liczba3]=CL;1;10|[liczba4]=CL;1;10|[liczba5]=CL;1;10|[liczba6]=CL;1;10
+(end)True
+(end)a) {[liczba1] * [liczba2]}
+b) {[liczba3] * [liczba4]}
+c) {[liczba5] * [liczba6]}
+(end)tabliczka.png

@@ -1,0 +1,12 @@
+Temat
+(end)0
+(end)0
+(end)Polecenie
+Linijka 2
+Linijka 3
+(end)Podpowiedź 123
+(end)zasady|zasady|zasady
+(end)False
+(end)Wzór 123'
+linijka 2
+(end)

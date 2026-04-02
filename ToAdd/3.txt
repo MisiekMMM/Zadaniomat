@@ -1,0 +1,16 @@
+Rachunki pamięciowe - dodawanie i odejmowanie
+(end)1
+(end)0
+(end)Oblicz w pamieci:
+a) [liczba0] - [liczba1]
+b) [liczba2] - [liczba3]
+c) [liczba4] - [liczba5]
+d) [liczba6] - [liczba7]
+(end)Spróbuj dodać najpierw dziesiątki potem jedności
+(end)[liczba0]=CL;10;100|[liczba1]=CL;10;100|[liczba2]=CL;10;100|[liczba3]=CL;10;100|[liczba4]=CL;10;100|[liczba5]=CL;10;100|[liczba6]=CL;10;100|[liczba7]=CL;10;100
+(end)True
+(end)a) {[liczba0] - [liczba1]}
+b) {[liczba2] - [liczba3]}
+c) {[liczba4] - [liczba5]}
+d) {[liczba6] - [liczba7]}
+(end)

@@ -21,7 +21,7 @@ public static class DBManager
         }
     }
 
-    public static List<Zadanie> WybierzZadania(string temat, int level, int ilosc = 1)
+    public static List<Zadanie> WybierzZadania(string temat, int level, int ilosc, bool calkowite)
     {
         using var db = new AppDbContext();
 
@@ -31,13 +31,13 @@ public static class DBManager
         if (level == -1)
         {
             filtered = db.Zadania
-                                     .Where(z => z.Temat == temat)
+                                     .Where(z => z.Temat == temat && z.Calkowite == calkowite)
                                      .ToList();
         }
         else
         {
             filtered = db.Zadania
-                         .Where(z => z.Temat == temat && z.PoziomTrudnosci == level)
+                         .Where(z => z.Temat == temat && z.PoziomTrudnosci == level && z.Calkowite == calkowite)
                          .ToList();
         }
 

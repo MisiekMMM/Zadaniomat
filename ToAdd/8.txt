@@ -1,0 +1,16 @@
+Rachunki pamięciowe - o ile wieecej o ile mniej
+(end)2
+(end)0
+(end)Znajdź liczbę, ktoora jest:
+a) O [liczba0] większa od [liczba1]
+b) O [liczba2] większa od [liczba3]
+c) O [liczba4] mniejsza od [liczba5]
+d) O [liczba6] mniejsza od [liczba7]
+(end)Liczba o [liczba0] mniejsza od [liczba1] to to samo co [liczba0] - [liczba1]
+(end)[liczba0]=CL;1;10|[liczba1]=CL;1;10|[liczba2]=CL;1;10|[liczba3]=CL;1;10|[liczba4]=CL;1;10|[liczba5]=CL;1;10|[liczba6]=CL;1;10|[liczba7]=CL;1;10
+(end)True
+(end)a) {[liczba0] + [liczba1]}
+b) {[liczba2] + [liczba3]}
+c) {[liczba4] - [liczba5]}
+d) {[liczba6] - [liczba7]}
+(end)
