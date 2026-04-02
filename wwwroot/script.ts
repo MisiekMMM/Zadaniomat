@@ -105,6 +105,14 @@ interface Zadanie {
     poziomTrudnosci: number;
 }
 
+async function SetZadania() {
+    let response = await fetch("/setZadania", {
+        credentials: "include"
+    });
+
+    console.log(response);
+}
+
 async function onSubmit(e: SubmitEvent) {
     e.preventDefault();
 
