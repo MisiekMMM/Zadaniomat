@@ -118,27 +118,28 @@
 
         <div id="admin">
 
-            <form id="createForm">
-                <h3>Dodaj zadanie</h3>
+            <form class="createForm" action="/upload" method="post" enctype="multipart/form-data">
+                <h3>Dodaj zadania</h3>
 
-                <input id="tematAdmin" type="text" placeholder="Temat..." required><br><br>
+                <input type="file" id="files" name="files" multiple>
 
-                <input id="poziomAdmin" type="number" min="1" max="5" placeholder="Poziom trudności..."
-                    required><br><br>
-
-                <input id="iloscImionAdmin" type="number" min="0" placeholder="Ilość imion..." required>
-
-                <input id="patternAdmin" type="text" placeholder="Pattern..." required>
-
-                <input id="wzorAdmin" type="text" placeholder="Wzór..." required>
-
-                <input id="podpowiedzAdmin" type="text" placeholder="Podpowiedź..." required>
-
-                <input id="zasadyAdmin" type="text" placeholder="Zasady..." required>
-
-                <button type="submit">Dodaj zadanie</button>
+                <button type="submit">Upload</button>
 
                 <p id="createStatus"></p>
+
+            </form>
+
+            <hr>
+
+            <form class="createForm" action="/imageUpload" method="post" enctype="multipart/form-data">
+                <h3>Dodaj zdjęcia</h3>
+
+                <input type="file" id="files" name="files" multiple>
+
+                <button type="submit">Upload</button>
+
+                <p id="createStatus"></p>
+
             </form>
 
         </div>

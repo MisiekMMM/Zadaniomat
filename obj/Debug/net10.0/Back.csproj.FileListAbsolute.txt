@@ -161,6 +161,7 @@ D:\Projekty\Web\MathDatabase\obj\Debug\net10.0\compressed\8cnbt6j9ig-{0}-udeichf
 D:\Projekty\Web\MathDatabase\bin\Debug\net10.0\package-lock.json
 D:\Projekty\Web\MathDatabase\bin\Debug\net10.0\package.json
 D:\Projekty\Web\MathDatabase\obj\Debug\net10.0\compressed\q5alpkhb9j-{0}-je4uxwggdl-je4uxwggdl.gz
-D:\Projekty\Web\MathDatabase\obj\Debug\net10.0\compressed\i971k17zdj-{0}-icet6sgstm-icet6sgstm.gz
 D:\Projekty\Web\MathDatabase\obj\Debug\net10.0\compressed\25x8y0k8oz-{0}-50aw79m6ri-50aw79m6ri.gz
-D:\Projekty\Web\MathDatabase\obj\Debug\net10.0\compressed\1v6iw1q23w-{0}-qj1t0mzyl4-qj1t0mzyl4.gz
+D:\Projekty\Web\MathDatabase\bin\Debug\net10.0\tsconfig.json
+D:\Projekty\Web\MathDatabase\obj\Debug\net10.0\compressed\1v6iw1q23w-{0}-wb5o2558nb-wb5o2558nb.gz
+D:\Projekty\Web\MathDatabase\obj\Debug\net10.0\compressed\i971k17zdj-{0}-knd9ii1atx-knd9ii1atx.gz

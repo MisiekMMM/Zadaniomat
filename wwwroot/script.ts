@@ -244,40 +244,38 @@ function showLogin() {
     document.getElementById("dodajBtn")!.style.display = "none";   
 }
 
-async function createZadanie(e: SubmitEvent) {
+// async function createZadanie(e: SubmitEvent) {
 
-    e.preventDefault();
+//     e.preventDefault();
 
-    const temat = (document.getElementById("tematAdmin") as HTMLInputElement).value;
-    const poziom =( document.getElementById("poziomAdmin") as HTMLInputElement).value;
-    const iloscImion = (document.getElementById("iloscImionAdmin") as HTMLInputElement).value;
-    const pattern = (document.getElementById("patternAdmin") as HTMLInputElement).value;
-    const podpowiedz = (document.getElementById("podpowiedzAdmin") as HTMLInputElement).value;
-    const zasady = (document.getElementById("zasadyAdmin") as HTMLInputElement).value;
-    const wzor = (document.getElementById("wzorAdmin") as HTMLInputElement).value;
+//     const temat = (document.getElementById("tematAdmin") as HTMLInputElement).value;
+//     const poziom =( document.getElementById("poziomAdmin") as HTMLInputElement).value;
+//     const iloscImion = (document.getElementById("iloscImionAdmin") as HTMLInputElement).value;
+//     const pattern = (document.getElementById("patternAdmin") as HTMLInputElement).value;
+//     const podpowiedz = (document.getElementById("podpowiedzAdmin") as HTMLInputElement).value;
+//     const zasady = (document.getElementById("zasadyAdmin") as HTMLInputElement).value;
+//     const wzor = (document.getElementById("wzorAdmin") as HTMLInputElement).value;
 
-    const res = await fetch(`/create?temat=${temat}&poziom=${poziom}&iloscImion=${iloscImion}&pattern=${pattern}&podpowiedz=${podpowiedz}&zasady=${zasady}&wzor=${wzor}`, {
-        method: "POST",
-        credentials: "include"
-    });
+//     const res = await fetch(`/create?temat=${temat}&poziom=${poziom}&iloscImion=${iloscImion}&pattern=${pattern}&podpowiedz=${podpowiedz}&zasady=${zasady}&wzor=${wzor}`, {
+//         method: "POST",
+//         credentials: "include"
+//     });
 
-    const status = document.getElementById("createStatus")!;
+//     const status = document.getElementById("createStatus")!;
 
-    if (res.ok) {
-        status.textContent = "Zadanie dodane!";
-        status.style.color = "green";
-    } else {
-        status.textContent = "Błąd podczas dodawania.";
-        status.style.color = "red";
-    }
-}
+//     if (res.ok) {
+//         status.textContent = "Zadanie dodane!";
+//         status.style.color = "green";
+//     } else {
+//         status.textContent = "Błąd podczas dodawania.";
+//         status.style.color = "red";
+//     }
+// }
 
 document.addEventListener("DOMContentLoaded", () => {
 
     showLogin();
     checkLogin();
-
-    document.getElementById("createForm")!.addEventListener("submit", createZadanie);
 
     document
         .getElementById("searchForm")!

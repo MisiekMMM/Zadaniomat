@@ -430,6 +430,95 @@ public static class Program
             }
         }).RequireAuthorization();
 
+        app.MapPost("/upload", async (IFormFileCollection files, ILoggerFactory factory, ClaimsPrincipal user) =>
+        {
+            ILogger logger = factory.CreateLogger("Upload");
+
+            logger.LogInformation($"Użytkownik {user.Identity!.Name} próbuje wgrać pliki zadań.");
+
+            ZnalezionyUzytkownik found = await DBManager.WydobadzHasloZNazwyUzytkownika(user.Identity!.Name!);
+
+            if (!found.Uzytkownik.IsAdmin)
+            {
+                logger.LogWarning($"Użytkownik {user.Identity!.Name!} nie ma odpowiednich uprawnień!");
+
+                return Results.BadRequest("Nie posiadasz uprawnień!");
+            }
+
+            int ilosc = 0;
+
+            foreach (var fileBytes in files)
+            {
+                ilosc += 1;
+                using (var db = new AppDbContext())
+                {
+                    using var reader = new StreamReader(fileBytes.OpenReadStream());
+                    string file = await reader.ReadToEndAsync();
+
+                    string[] lines = file.Split("(end)");
+
+                    Zadanie zadanie = new()
+                    {
+                        Temat = lines[0].ReplaceLineEndings().Trim(),
+                        PoziomTrudnosci = int.Parse(lines[1].ReplaceLineEndings().Trim()),
+                        IloscImion = int.Parse(lines[2].ReplaceLineEndings().Trim()),
+                        Pattern = lines[3].ReplaceLineEndings().Trim(),
+                        Podpowiedz = lines[4].ReplaceLineEndings().Trim(),
+                        Zasady = lines[5].ReplaceLineEndings().Trim(),
+                        Calkowite = bool.Parse(lines[6].ReplaceLineEndings().Trim()),
+                        Wzor = lines[7],
+                    };
+
+                    if (lines.Length == 9)
+                    {
+                        zadanie.SciezkaZdjecia = lines[8].ReplaceLineEndings().Trim();
+                    }
+
+                    db.Add(zadanie);
+
+                    db.SaveChanges();
+                }
+            }
+
+            logger.LogInformation($"Wgrano {ilosc} zadań");
+
+            return Results.Ok($"Wgrano {ilosc} zadań");
+        }).RequireAuthorization().DisableAntiforgery();
+
+        app.MapPost("/imageUpload", async (IFormFileCollection files, ILoggerFactory factory, ClaimsPrincipal user) =>
+        {
+            ILogger logger = factory.CreateLogger("ImageUpload");
+
+            logger.LogInformation($"Użytkownik {user.Identity!.Name} próbuje wgrać pliki zadań.");
+
+            ZnalezionyUzytkownik found = await DBManager.WydobadzHasloZNazwyUzytkownika(user.Identity!.Name!);
+
+            if (!found.Uzytkownik.IsAdmin)
+            {
+                logger.LogWarning($"Użytkownik {user.Identity!.Name!} nie ma odpowiednich uprawnień!");
+
+                return Results.BadRequest("Nie posiadasz uprawnień!");
+            }
+
+            int ilosc = 0;
+
+            foreach (var file in files)
+            {
+                ilosc += 1;
+
+                string path = Path.Combine("Images", file.Name);
+
+                Directory.CreateDirectory("Images");
+
+                using var stream = File.Create(path);
+                await file.CopyToAsync(stream);
+            }
+
+            logger.LogInformation($"Wgrano {ilosc} zdjęć");
+
+            return Results.Ok($"Wgrano {ilosc} zdjęć");
+        }).RequireAuthorization().DisableAntiforgery();
+
         // ---------------------------------------------------
 
         if (File.Exists("sussyBaka"))
