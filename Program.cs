@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
 
 namespace Math;
 
@@ -13,6 +14,12 @@ public static class Program
 {
     public static void Main(string[] args)
     {
+
+        string MainPage = File.ReadAllText("wwwroot/main.html");
+        string LoginPage = File.ReadAllText("wwwroot/login.html");
+        string SignupPage = File.ReadAllText("wwwroot/signup.html");
+        string AdminPage = File.ReadAllText("wwwroot/create.html");
+
 
         using (var db = new AppDbContext())
         {
@@ -140,17 +147,140 @@ public static class Program
 
         WebApplication app = builder.Build();
 
-        // Serve frontend from wwwroot
-        app.UseDefaultFiles();  // serves index.html automatically
-        app.UseStaticFiles();   // serves JS, CSS, images
-
         app.UseAuthentication();
         app.UseAuthorization();
 
-        // ------------------- Endpoints -------------------
+        // ------------------- Endpointy -------------------
 
-        // Test endpoint (not protected)
+        // Testowy endpoint (nie chroniony)
+
         //app.MapGet("/", () => Results.Json(new { message = "Welcome!" }));
+
+        // ------ Assets --------
+
+        // app.MapGet("maths.png", () => Results.File(File.ReadAllBytes("wwwroot/maths.png")));
+
+        // app.MapGet("icon.ico", () => Results.File(File.ReadAllBytes("wwwroot/icon.ico")));
+
+        // app.MapGet("styleMain.css", () => Results.File(File.ReadAllBytes("wwwroot/styleMain.css"), "text/css"));
+
+        // app.MapGet("styleLogin.css", () => Results.File(File.ReadAllBytes("wwwroot/styleLogin.css"), "text/css"));
+
+        app.MapGet("/asset", (string n, ILoggerFactory factory) =>
+        {
+            ILogger logger = factory.CreateLogger("Asset");
+
+            Dictionary<string, (string Path, string Mime)> NamePathType = new();
+
+            NamePathType.Add("maths.png", ("wwwroot/maths.png", "image/png"));
+            NamePathType.Add("icon.ico", ("wwwroot/icon.ico", "image/x-icon"));
+            NamePathType.Add("styleMain.css", ("wwwroot/styleMain.css", "text/css"));
+            NamePathType.Add("styleLogin.css", ("wwwroot/styleLogin.css", "text/css"));
+            NamePathType.Add("login.js", ("wwwroot/login/login.js", "application/javascript"));
+            NamePathType.Add("styleSignup.css", ("wwwroot/styleSignup.css", "text/css"));
+            NamePathType.Add("scriptMain.js", ("wwwroot/scriptMain.js", "application/javascript"));
+            NamePathType.Add("styleAdmin.css", ("wwwroot/styleAdmin.css", "text/css"));
+
+            if (NamePathType.Keys.Contains(n))
+            {
+                logger.LogInformation("Wysyłanie assetu: " + n);
+                return Results.File(File.ReadAllBytes(NamePathType[n].Path), NamePathType[n].Mime);
+            }
+            else
+            {
+                return Results.NotFound();
+            }
+        });
+
+        // ---- Inne endpointy
+
+
+        app.MapGet("/", async (ClaimsPrincipal? user, ILoggerFactory factory) =>
+        {
+            ILogger logger = factory.CreateLogger("MainPage");
+
+            logger.LogInformation("Połączenie - strona główna");
+
+            if (user?.Identity?.IsAuthenticated != true)
+            {
+                return Results.Redirect("/loginPage?u=0");
+            }
+
+            ZnalezionyUzytkownik uzytkownik = await DBManager.WydobadzHasloZNazwyUzytkownika(user.Identity.Name!);
+
+            if (uzytkownik.Uzytkownik.IsAdmin)
+            {
+                return Results.Content(MainPage.Replace("<p style=\"display: none;\">Nic tu nie ma</p>", "<button onclick=\"window.location.href='/admin'\" id=\"dodajBtn\">Dodaj</button>"), "text/html");
+            }
+
+            return Results.Content(MainPage, "text/html");
+        });
+
+        app.MapGet("loginPage", (ILoggerFactory factory, int? u) =>
+        {
+            ILogger logger = factory.CreateLogger("LoginPage");
+            logger.LogInformation("Połączenie - strona logowania");
+
+            if (u == 1)
+            {
+                return Results.Content(LoginPage, "text/html");
+            }
+            else if (u == 0)
+            {
+                return Results.Content(LoginPage.Replace("<p id=\"invalid\">Niepoprawny login lub hasło!</p>", ""), "text/html");
+            }
+            else if (u == 2)
+            {
+                return Results.Content(LoginPage.Replace("<p id=\"invalid\">Niepoprawny login lub hasło!</p>", "<p id=\"invalid\" style=\"color: lightgreen; \">Utworzono użytkownika! Możesz się teraz zalogować.</p>"), "text/html");
+            }
+            else
+            {
+                return Results.Content(LoginPage, "text/html");
+            }
+
+        });
+
+        app.MapGet("signupPage", (ILoggerFactory factory) =>
+        {
+            ILogger logger = factory.CreateLogger("SignupPage");
+
+            logger.LogInformation("Połączenie - strona rejestracji");
+
+            return Results.Content(SignupPage, "text/html");
+        });
+
+        app.MapGet("admin", async (ILoggerFactory factory, ClaimsPrincipal? user, int? l) =>
+        {
+            ILogger logger = factory.CreateLogger("AdminPage");
+
+            logger.LogInformation("Połączenie - Panel administracyjny");
+
+            ZnalezionyUzytkownik uzytkownik = await DBManager.WydobadzHasloZNazwyUzytkownika(user!.Identity!.Name!);
+
+            if (uzytkownik.Uzytkownik.IsAdmin)
+            {
+                if (l == 0)
+                {
+                    return Results.Content(AdminPage, "text/html");
+                }
+                else if (l == 1)
+                {
+                    return Results.Content(AdminPage.Replace("<p id=\"createStatusZadania\"></p>", "<p id=\"createStatusZadania\">Załadowano zadania</p>"), "text/html");
+                }
+                else if (l == 2)
+                {
+                    return Results.Content(AdminPage.Replace("<p id=\"createStatusImages\"></p>", "<p id=\"createStatusImages\">Załadowano zdjęcia</p>"), "text/html");
+                }
+                else
+                {
+                    return Results.Content(AdminPage, "text/html");
+                }
+            }
+            else
+            {
+                return Results.Redirect("/");
+            }
+        }).RequireAuthorization();
 
         // Protected math endpoint
         app.MapGet("/getMath", (string temat, string poziom, bool calkowite, int ilosc, ILoggerFactory factory) =>
@@ -198,7 +328,7 @@ public static class Program
         });
 
         // Login
-        app.MapPost("/login", async (UserLogin login, HttpContext context, ILoggerFactory factory) =>
+        app.MapPost("/login", async ([FromForm] UserLogin login, HttpContext context, ILoggerFactory factory) =>
         {
             ILogger logger = factory.CreateLogger("Login");
 
@@ -234,12 +364,13 @@ public static class Program
 
                 await context.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal, authProperties);
                 logger.LogInformation($"Zalogowano użytkownika {identity.Name}");
-                return Results.Ok(new { hasAdmin = found.Uzytkownik.IsAdmin, htmlContent = "" });
+                //return Results.Ok(new { hasAdmin = found.Uzytkownik.IsAdmin, htmlContent = "" });
+                return Results.Redirect("/");
             }
 
             logger.LogInformation($"Błędne hasło dla loginu {login}");
-            return Results.Unauthorized();
-        });
+            return Results.Redirect("/loginPage?u=1");
+        }).DisableAntiforgery();
 
         // Logout
         app.MapPost("/logout", async (HttpContext context) =>
@@ -248,7 +379,7 @@ public static class Program
             return Results.Ok(new { message = "Logged out!" });
         });
 
-        app.MapPost("/signup", async (SignupRequest signup, ILoggerFactory factory) =>
+        app.MapPost("/signup", async ([FromForm] SignupRequest signup, ILoggerFactory factory) =>
         {
             ILogger logger = factory.CreateLogger("SignUp");
 
@@ -285,8 +416,8 @@ public static class Program
                 await db.SaveChangesAsync();
             }
 
-            return Results.Ok();
-        });
+            return Results.Redirect("loginPage?u=2");
+        }).DisableAntiforgery();
 
         // Secure test endpoint
         // Secure test endpoint
@@ -482,7 +613,7 @@ public static class Program
 
             logger.LogInformation($"Wgrano {ilosc} zadań");
 
-            return Results.Ok($"Wgrano {ilosc} zadań");
+            return Results.Redirect("/admin?l=1");
         }).RequireAuthorization().DisableAntiforgery();
 
         app.MapPost("/imageUpload", async (IFormFileCollection files, ILoggerFactory factory, ClaimsPrincipal user) =>
@@ -516,7 +647,7 @@ public static class Program
 
             logger.LogInformation($"Wgrano {ilosc} zdjęć");
 
-            return Results.Ok($"Wgrano {ilosc} zdjęć");
+            return Results.Redirect("/admin?l=2");
         }).RequireAuthorization().DisableAntiforgery();
 
         // ---------------------------------------------------

@@ -4,20 +4,18 @@
 <head>
     <meta charset="UTF-8">
     <title>Zadaniomat</title>
-    <link rel="icon" href="icon.ico">
+    <link rel="icon" href="/asset?n=icon.ico">
 
-    <link rel="stylesheet" href="style.css">
-
-
+    <link rel="stylesheet" href="/asset?n=styleMain.css">
 </head>
 
 <body>
 
     <div id="topbar">
-        <img src="maths.png" id="logo">
+        <img src="/asset?n=maths.png" id="logo">
         <b id="logoName">Zadaniomat</b>
 
-        <button id="dodajBtn">Dodaj</button>
+        <p style="display: none;">Nic tu nie ma</p>
 
         <button onclick="logout()" id="logout">Logout</button>
     </div>
@@ -29,16 +27,7 @@
         href="https://cdnjs.cloudflare.com/ajax/libs/selectize.js/0.12.6/css/selectize.bootstrap3.min.css"
         integrity="sha256-ze/OEYGcFbPRmvCnrSeKbRTtjG4vGLHXgOqsyLFTRjg=" crossorigin="anonymous" />
 
-    <div id="loginBox">
-        <h2>Login</h2>
-        <input id="username" placeholder="Username" autocomplete="username" required><br><br>
-        <input id="password" type="password" placeholder="Password" autocomplete="current-password" required><br><br>
-        <p id="invalid">Niepoprawny login lub hasło!</p>
-        <button id="loginBtn" onclick="login()">Login</button>
-        <button onclick="SignUp()">Rejestracja</button>
-    </div>
-
-    <div id="loggedInBox" style="display:none;">
+    <div id="loggedInBox">
         <form id="searchForm">
             <!-- <input id="search" type="search" placeholder="Szukaj"> -->
             <select id="sel" class="searchable" placeholder="Wybierz temat..." required>
@@ -116,36 +105,9 @@
 
         </div>
 
-        <div id="admin">
-
-            <form class="createForm" action="/upload" method="post" enctype="multipart/form-data">
-                <h3>Dodaj zadania</h3>
-
-                <input type="file" id="files" name="files" multiple>
-
-                <button type="submit">Upload</button>
-
-                <p id="createStatus"></p>
-
-            </form>
-
-            <hr>
-
-            <form class="createForm" action="/imageUpload" method="post" enctype="multipart/form-data">
-                <h3>Dodaj zdjęcia</h3>
-
-                <input type="file" id="files" name="files" multiple>
-
-                <button type="submit">Upload</button>
-
-                <p id="createStatus"></p>
-
-            </form>
-
-        </div>
     </div>
 
-    <script src="script.js"></script>
+    <script src="asset/?n=scriptMain.js"></script>
 
 </body>
 

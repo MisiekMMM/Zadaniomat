@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/asset?n=icon.ico">
+    <link rel="stylesheet" href="/asset?n=styleAdmin.css">
+    <title>Zadaniomat - Panel administratora</title>
+</head>
+
+<body>
+    <div id="topbar">
+        <img src="/asset?n=maths.png" id="logo">
+        <b id="logoName">Zadaniomat</b>
+
+
+    </div>
+
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/selectize.js/0.12.6/js/standalone/selectize.min.js"
+        integrity="sha256-+C0A5Ilqmu4QcSPxrlGpaZxJ04VjsRjKu+G82kl5UJk=" crossorigin="anonymous"></script>
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/selectize.js/0.12.6/css/selectize.bootstrap3.min.css"
+        integrity="sha256-ze/OEYGcFbPRmvCnrSeKbRTtjG4vGLHXgOqsyLFTRjg=" crossorigin="anonymous" />
+
+    <div id="admin">
+
+        <form class="createForm" action="/upload" method="post" enctype="multipart/form-data">
+            <h3>Dodaj zadania</h3>
+
+            <input type="file" id="files" name="files" multiple>
+
+            <button type="submit">Upload</button>
+
+            <p id="createStatusZadania"></p>
+
+        </form>
+
+        <hr>
+
+        <form class="createForm" action="/imageUpload" method="post" enctype="multipart/form-data">
+            <h3>Dodaj zdjęcia</h3>
+
+            <input type="file" id="files" name="files" multiple>
+
+            <button type="submit">Upload</button>
+
+            <p id="createStatusImages"></p>
+
+        </form>
+
+    </div>
+</body>
+
+</html>
